@@ -361,7 +361,6 @@ public class ActivityExportTests
         return Verify(inMemoryExporter.Batches, Settings);
     }
 
-    
     [Test]
     public Task ReuseActivityScope()
     {
@@ -380,15 +379,14 @@ public class ActivityExportTests
         var scope = source.Start();
         
         // Act
-        {
-            // @formatter:off
-            using (scope) { }
-            using (scope) { }
-            // @formatter:on
-        }
+        // @formatter:off
+        var task1 = Task.Factory.StartNew(() => { for (var i = 0; i < 1_000; i++) using (scope) { }});
+        var task2 = Task.Factory.StartNew(() => { for (var i = 0; i < 1_000; i++) using (scope) { }});
+        // @formatter:on
         
         // Assert
         // - wait for batch processing from another thread to complete.
+        Task.WhenAll(task1, task2).Wait();
         Task.Delay(500).Wait();
         return Verify(inMemoryExporter.Batches, Settings);
     }

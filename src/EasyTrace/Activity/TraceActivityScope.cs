@@ -3,7 +3,7 @@ using EasyTrace.Attribute;
 
 namespace EasyTrace.Activity;
 
-public ref struct TraceActivityScope(TraceActivity? activity) : IDisposable
+public struct TraceActivityScope(TraceActivity? activity) : IDisposable
 {
     private TraceActivity? _activity = activity;
 
