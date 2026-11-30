@@ -26,6 +26,12 @@ public class TraceActivity : ITraceActivity, ICopiable<TraceActivity>
     public bool RemoteParent { get; set; }
     public TraceAttributeList Attributes { get; }
 
+    public long GetVersion()
+    {
+        // TODO: Добавить внутренний счетчик переиспользований к версии.
+        return StartTime.Ticks;
+    }
+
     public void Clear()
     {
         Source = null!;

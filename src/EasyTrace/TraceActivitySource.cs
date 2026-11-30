@@ -29,7 +29,7 @@ public class TraceActivitySource : IDisposable
     {
         if (BatchExporter is not { IsActive: true } && GroupInterceptor is not { IsActive: true })
         {
-            return new TraceActivityScope(null);
+            return new TraceActivityScope(this, null, 0);
         }
 
         var activity = Context.Pool.Rent();
@@ -61,7 +61,7 @@ public class TraceActivitySource : IDisposable
         scoped var activityRef = new TraceActivityRef(activity);
         GroupInterceptor?.Start(activityRef);
 
-        return new TraceActivityScope(activity);
+        return new TraceActivityScope(this, activity, activity.GetVersion());
     }
 
     public void Stop(TraceActivity activity)

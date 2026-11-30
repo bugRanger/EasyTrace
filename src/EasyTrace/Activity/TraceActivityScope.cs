@@ -3,7 +3,7 @@ using EasyTrace.Attribute;
 
 namespace EasyTrace.Activity;
 
-public struct TraceActivityScope(TraceActivity? activity) : IDisposable
+public struct TraceActivityScope(TraceActivitySource source, TraceActivity? activity, long version) : IDisposable
 {
     private TraceActivity? _activity = activity;
 
@@ -16,10 +16,11 @@ public struct TraceActivityScope(TraceActivity? activity) : IDisposable
     public void Dispose()
     {
         var local = Interlocked.Exchange(ref _activity, null);
-        // TODO: без ограничения на scope обрузется окно для повторного обращения к автивности.
-        if (local is not { Source : null })
+        if (local is null || local.GetVersion() != version)
         {
-            local!.Source.Stop(local);   
+            return;
         }
+
+        source.Stop(local);
     }
 }
