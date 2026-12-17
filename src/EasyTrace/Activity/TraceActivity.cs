@@ -2,6 +2,7 @@
 using EasyTrace.Attribute;
 using EasyTrace.Export.Batch.Buffer;
 using EasyTrace.Identifier;
+using EasyTrace.Time;
 
 namespace EasyTrace.Activity;
 
@@ -19,6 +20,8 @@ public class TraceActivity : ITraceActivity, ICopiable<TraceActivity>
     public TraceActivitySource Source { get; internal set; } = TraceActivitySource.Empty;
     public string OperationName { get; set; } = string.Empty;
     public ActivityKind Kind { get; set; }
+    public DateTimeAnchor AnchorTime { get; set; }
+    public TimeSpan DriftTime { get; set; }
     public DateTime StartTime { get; set; }
     public DateTime EndTime { get; set; }
     public TimeSpan Duration => EndTime - StartTime;
@@ -30,6 +33,8 @@ public class TraceActivity : ITraceActivity, ICopiable<TraceActivity>
     {
         Source = TraceActivitySource.Empty;
         OperationName = string.Empty;
+        AnchorTime = DateTimeAnchor.MinValue;
+        DriftTime = TimeSpan.Zero;
         StartTime = DateTime.MinValue;
         EndTime = DateTime.MinValue;
         ParentId.Clear();
@@ -49,6 +54,8 @@ public class TraceActivity : ITraceActivity, ICopiable<TraceActivity>
         destination.TraceId.CopyFrom(TraceId);
         destination.SpanId.CopyFrom(SpanId);
         destination.ParentId.CopyFrom(ParentId);
+        destination.AnchorTime = AnchorTime;
+        destination.DriftTime = DriftTime;
         destination.StartTime = StartTime;
         destination.EndTime = EndTime;
         destination.Recorded = Recorded;

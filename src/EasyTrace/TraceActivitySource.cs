@@ -6,6 +6,7 @@ using EasyTrace.Identifier;
 using EasyTrace.Identifier.Generator;
 using EasyTrace.Interceptor;
 using EasyTrace.Time;
+using TimeProvider = EasyTrace.Time.TimeProvider;
 
 namespace EasyTrace;
 
@@ -13,11 +14,12 @@ public class TraceActivitySource(string name, Version? version = null) : IDispos
 {
     private readonly ThreadLocal<TraceActivityPool> _poolActivityByThreadLocal = new();
 
+    // TODO: Уйти от пустого значения, т.к. наполняет код "заглушками" которые не будут в действительности задейстсованы.
     internal static readonly TraceActivitySource Empty = new(nameof(Empty));
 
     internal TraceActivityParent Parent { get; init; } = new();
     internal TraceActivityFactory Factory { get; init; } = new(new TraceActivityLimits());
-    internal ITraceTimeProvider TimeProvider { get; init; } = new TraceTimeProvider();
+    internal ITraceTimeProvider TimeProvider { get; init; } = new TimeProvider();
     internal ITraceIdentifierGenerator IdentifierGenerator { get; init; } = new Xoshiro256PlusPlus();
     internal KeyValuePair<string, string>[] Resources { get; init; } = [];
     internal BatchExporter? BatchExporter { get; set; }
@@ -44,7 +46,7 @@ public class TraceActivitySource(string name, Version? version = null) : IDispos
     {
         if (this == Empty || BatchExporter is not { IsActive: true } && GroupInterceptor is not { IsActive: true })
         {
-            return new TraceActivityScope(null);   
+            return new TraceActivityScope(null);
         }
 
         var activity = Pool.Rent();
@@ -66,7 +68,8 @@ public class TraceActivitySource(string name, Version? version = null) : IDispos
         activity.OperationName = operationName;
         activity.Source = this;
         activity.Kind = kind;
-        activity.StartTime = TimeProvider.GetDateTime();
+        activity.AnchorTime = TimeProvider.GetDateTime();
+        activity.StartTime = activity.AnchorTime.DateTime;
         activity.Recorded = true;
         // TODO: Support mark if parent is remote.
         activity.RemoteParent = false;
@@ -90,7 +93,9 @@ public class TraceActivitySource(string name, Version? version = null) : IDispos
         {
             if (activity.EndTime == DateTime.MinValue)
             {
-                activity.EndTime = TimeProvider.GetDateTime();
+                var now = TimeProvider.GetDateTime();
+                activity.EndTime = activity.AnchorTime.DateTime.Add(now.GetElapsedTime(activity.AnchorTime.Timestamp));
+                activity.DriftTime = activity.Duration - now.GetElapsedTime(activity.AnchorTime.DateTime);
             }
 
             Parent.Activity = activity.Parent;

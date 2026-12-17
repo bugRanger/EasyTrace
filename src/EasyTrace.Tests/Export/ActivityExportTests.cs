@@ -27,7 +27,7 @@ public class ActivityExportTests
         // Arrange
         var inMemoryExporter = new InMemoryExport();
         var source = new TraceActivitySourceBuilder()
-            .SetTimeProvider(new MoqTimeProvider())
+            .SetClockProvider(new MoqClockProvider())
             .SetIdentifierGenerator(MoqIdentGenerator.Set(
                 ActivityTraceId.CreateFromString("0af7651916cd43dd8448eb211c80319c"),
                 ActivitySpanId.CreateFromString("b7ad6b7169203331")))
@@ -56,7 +56,7 @@ public class ActivityExportTests
         // Arrange
         var inMemoryExporter = new InMemoryExport();
         var source = new TraceActivitySourceBuilder()
-            .SetTimeProvider(new MoqTimeProvider())
+            .SetClockProvider(new MoqClockProvider())
             .SetIdentifierGenerator(MoqIdentGenerator.Set(
                 ActivityTraceId.CreateFromString("0af7651916cd43dd8448eb211c80319c"),
                 ActivitySpanId.CreateFromString("b7ad6b7169203331"),
@@ -90,7 +90,7 @@ public class ActivityExportTests
         // Arrange
         var inMemoryExporter = new InMemoryExport();
         var source = new TraceActivitySourceBuilder()
-            .SetTimeProvider(new MoqTimeProvider())
+            .SetClockProvider(new MoqClockProvider())
             .SetIdentifierGenerator(MoqIdentGenerator.Sequence(2))
             .SetBatchExportOptions(new BatchExportOptions
             {
@@ -118,7 +118,7 @@ public class ActivityExportTests
         // Arrange
         var inMemoryExporter = new InMemoryExport();
         var source = new TraceActivitySourceBuilder()
-            .SetTimeProvider(new MoqTimeProvider())
+            .SetClockProvider(new MoqClockProvider())
             .SetIdentifierGenerator(MoqIdentGenerator.Sequence(20))
             .SetBatchExportOptions(new BatchExportOptions
             {
@@ -147,7 +147,7 @@ public class ActivityExportTests
         // Arrange
         var inMemoryExporter = new InMemoryExport();
         var source = new TraceActivitySourceBuilder()
-            .SetTimeProvider(new MoqTimeProvider())
+            .SetClockProvider(new MoqClockProvider())
             .SetIdentifierGenerator(MoqIdentGenerator.Sequence(2))
             .SetBatchExportOptions(new BatchExportOptions
             {
@@ -177,7 +177,7 @@ public class ActivityExportTests
 
         var inMemoryExporter = new InMemoryExport();
         var source = new TraceActivitySourceBuilder()
-            .SetTimeProvider(new MoqTimeProvider())
+            .SetClockProvider(new MoqClockProvider())
             .SetIdentifierGenerator(MoqIdentGenerator.Sequence(2))
             .SetBatchExportOptions(new BatchExportOptions
             {
@@ -211,7 +211,7 @@ public class ActivityExportTests
                 AttributeNameLen = 255,
                 AttributeValueLen = AttributeSymbols.Length,
             })
-            .SetTimeProvider(new MoqTimeProvider())
+            .SetClockProvider(new MoqClockProvider())
             .SetIdentifierGenerator(MoqIdentGenerator.Set(
                 ActivityTraceId.CreateFromString("0af7651916cd43dd8448eb211c80319c"),
                 ActivitySpanId.CreateFromString("b7ad6b7169203331")))
@@ -252,7 +252,7 @@ public class ActivityExportTests
                 AttributeNameLen = 255,
                 AttributeValueLen = AttributeSymbols.Length,
             })
-            .SetTimeProvider(new MoqTimeProvider())
+            .SetClockProvider(new MoqClockProvider())
             .SetIdentifierGenerator(MoqIdentGenerator.Set(
                 ActivityTraceId.CreateFromString("0af7651916cd43dd8448eb211c80319c"),
                 ActivitySpanId.CreateFromString("b7ad6b7169203331"),
@@ -311,7 +311,7 @@ public class ActivityExportTests
         var inMemoryExporter = new InMemoryExport();
         var source = new TraceActivitySourceBuilder()
             .SetIdentifierGenerator(MoqIdentGenerator.Sequence(countActivities))
-            .SetTimeProvider(new MoqTimeProvider())
+            .SetClockProvider(new MoqClockProvider())
             .SetBatchExportOptions(new BatchExportOptions
             {
                 MaxExportSize = 500,
@@ -341,7 +341,7 @@ public class ActivityExportTests
         var inMemoryExporter = new InMemoryExport(flushDelay);
         var source = new TraceActivitySourceBuilder()
             .SetIdentifierGenerator(MoqIdentGenerator.Sequence(countActivities))
-            .SetTimeProvider(new MoqTimeProvider())
+            .SetClockProvider(new MoqClockProvider())
             .SetBatchExportOptions(new BatchExportOptions
             {
                 MaxExportSize = 500,
@@ -369,7 +369,7 @@ public class ActivityExportTests
         var inMemoryExporter = new InMemoryExport();
         var source = new TraceActivitySourceBuilder()
             .SetIdentifierGenerator(MoqIdentGenerator.Sequence(1))
-            .SetTimeProvider(new MoqTimeProvider())
+            .SetClockProvider(new MoqClockProvider())
             .SetBatchExportOptions(new BatchExportOptions
             {
                 MaxExportSize = 1,

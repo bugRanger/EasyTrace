@@ -7,6 +7,7 @@ using EasyTrace.Identifier;
 using EasyTrace.Identifier.Generator;
 using EasyTrace.Interceptor;
 using EasyTrace.Time;
+using TimeProvider = EasyTrace.Time.TimeProvider;
 
 namespace EasyTrace;
 
@@ -19,6 +20,7 @@ public class TraceActivitySourceBuilder
     private Dictionary<string, string>? _resources;
     private TraceActivityParent? _parent;
     private TraceActivityFactory? _factory;
+    private IClockProvider? _clockProvider;
     private ITraceTimeProvider? _timeProvider;
     private ITraceIdentifierGenerator? _identifierGenerator;
 
@@ -29,10 +31,10 @@ public class TraceActivitySourceBuilder
         return this;
     }
 
-    public TraceActivitySourceBuilder SetTimeProvider(ITraceTimeProvider timeProvider)
+    public TraceActivitySourceBuilder SetClockProvider(IClockProvider clockProvider)
     {
-        ThrowIfNotNull(_timeProvider);
-        _timeProvider = timeProvider;
+        ThrowIfNotNull(_clockProvider);
+        _clockProvider = clockProvider;
         return this;
     }
 
@@ -97,7 +99,8 @@ public class TraceActivitySourceBuilder
     public TraceActivitySource Build(string name, Version? version = null)
     {
         _resources ??= GetResourceDefault();
-        _timeProvider ??= new TraceTimeProvider();
+        _clockProvider ??= new SystemClockProvider();
+        _timeProvider ??= new SyncTimeProvider(_clockProvider);
         _identifierGenerator ??= Xoshiro256PlusPlusShared.Instance;
 
         _parent ??= new TraceActivityParent();

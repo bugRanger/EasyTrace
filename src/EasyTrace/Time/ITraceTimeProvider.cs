@@ -2,6 +2,5 @@
 
 public interface ITraceTimeProvider
 {
-    TimeSpan GetTimestamp();
-    DateTime GetDateTime();
+    DateTimeAnchor GetDateTime();
 }
