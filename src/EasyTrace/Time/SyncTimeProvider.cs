@@ -4,17 +4,31 @@ using System.Threading;
 
 namespace EasyTrace.Time;
 
-public sealed class SyncTimeProvider : ITraceTimeProvider
+public sealed class SyncTimeProvider : ITraceTimeProvider, IDisposable
 {
     private int _seq;
     private int _syncLock;
+    private int _disposed;
     private DateTimeAnchor _anchor;
+    private readonly TimeSpan _clockSyncInterval;
     private readonly IClockProvider _clockProvider;
+    private readonly ManualResetEventSlim _clockSyncFinishEvent = new(false);
+    private readonly Thread _clockSyncThread;
 
-    public SyncTimeProvider(IClockProvider clockProvider)
+    public SyncTimeProvider(IClockProvider clockProvider, TimeSpan? syncInterval = null)
     {
         _clockProvider = clockProvider;
+        _clockSyncInterval = syncInterval ?? TimeSpan.FromMinutes(1);
+        ArgumentOutOfRangeException.ThrowIfLessThan(_clockSyncInterval, TimeSpan.Zero);
+
         _anchor = CreateAnchor();
+        _clockSyncThread = new Thread(SyncLoop)
+        {
+            Name = $"{nameof(SyncTimeProvider)}:{nameof(SyncLoop)}",
+            IsBackground = true,
+            Priority = ThreadPriority.BelowNormal,
+        };
+        _clockSyncThread.Start();
     }
 
     public DateTimeAnchor GetDateTime()
@@ -25,7 +39,7 @@ public sealed class SyncTimeProvider : ITraceTimeProvider
         return new DateTimeAnchor(timestamp, datetime);
     }
 
-    public void Sync()
+    private void Sync()
     {
         if (Interlocked.CompareExchange(ref _syncLock, 1, 0) != 0)
         {
@@ -81,5 +95,23 @@ public sealed class SyncTimeProvider : ITraceTimeProvider
 
             return result;
         }
+    }
+
+    private void SyncLoop()
+    {
+        while (!_clockSyncFinishEvent.Wait(_clockSyncInterval))
+        {
+            Sync();
+        }
+    }
+
+    public void Dispose()
+    {
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
+            return;
+
+        _clockSyncFinishEvent.Set();
+        _clockSyncThread.Join();
+        _clockSyncFinishEvent.Dispose();
     }
 }
