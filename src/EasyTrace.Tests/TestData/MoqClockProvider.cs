@@ -2,20 +2,27 @@
 
 namespace EasyTrace.Tests.TestData;
 
-public class MoqClockProvider : IClockProvider
+public class MoqClockProvider(bool frozen = false) : IClockProvider
 {
-    private readonly DateTime _startTime = new(2000, 1, 1);
+    private DateTime _startTime = new(2000, 1, 1);
 
-    private long _ticks = -300;
     private const long TickStep = 100;
+    private long _monotonicTicks = frozen ? 0 : -300;
+    private bool _freezyTicks = frozen;
 
-    public DateTime GetUtcNow() => _startTime.Add(GetTimestamp());
+    public DateTime GetUtcNow() => _startTime.Add(GetTickNow());
 
-    public TimeSpan GetTimestamp()
+    public TimeSpan GetTickNow() => new(_freezyTicks ? _monotonicTicks : _monotonicTicks += TickStep);
+
+    public void AdvanceTime(TimeSpan value) => _startTime += value;
+
+    public void AdvanceTick(TimeSpan value)
     {
-        Advance();
-        return new TimeSpan(_ticks);
+        ArgumentOutOfRangeException.ThrowIfLessThan(value, TimeSpan.Zero);
+        _monotonicTicks += value.Ticks;
     }
 
-    public void Advance() => _ticks += TickStep;
+    public void Frozen() => _freezyTicks = true;
+
+    public void Unfrozen() => _freezyTicks = false;
 }

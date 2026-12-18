@@ -34,7 +34,7 @@ public sealed class SyncTimeProvider : ITraceTimeProvider, IDisposable
     public DateTimeAnchor GetDateTime()
     {
         var anchor = ReadAnchor();
-        var timestamp = _clockProvider.GetTimestamp();
+        var timestamp = _clockProvider.GetTickNow();
         var datetime = anchor.DateTime.Add(Stopwatch.GetElapsedTime(anchor.Timestamp.Ticks, timestamp.Ticks));
         return new DateTimeAnchor(timestamp, datetime);
     }
@@ -67,7 +67,7 @@ public sealed class SyncTimeProvider : ITraceTimeProvider, IDisposable
 
     private DateTimeAnchor CreateAnchor()
     {
-        return new DateTimeAnchor(_clockProvider.GetTimestamp(), _clockProvider.GetUtcNow());
+        return new DateTimeAnchor(_clockProvider.GetTickNow(), _clockProvider.GetUtcNow());
     }
 
     private DateTimeAnchor ReadAnchor()
@@ -83,9 +83,9 @@ public sealed class SyncTimeProvider : ITraceTimeProvider, IDisposable
                 continue;
             }
 
-            var result = _anchor;
-
             Thread.MemoryBarrier();
+
+            var result = _anchor;
 
             var seq2 = Volatile.Read(ref _seq);
             if (seq1 != seq2)
@@ -99,8 +99,13 @@ public sealed class SyncTimeProvider : ITraceTimeProvider, IDisposable
 
     private void SyncLoop()
     {
-        while (!_clockSyncFinishEvent.Wait(_clockSyncInterval))
+        while (true)
         {
+            if (_clockSyncFinishEvent.Wait(_clockSyncInterval))
+            {
+                return;
+            }
+
             Sync();
         }
     }

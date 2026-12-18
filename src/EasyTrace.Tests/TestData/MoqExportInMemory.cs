@@ -31,6 +31,7 @@ public class InMemoryExport(TimeSpan? flushDelay = null) : ITraceActivityExporte
             $"{nameof(ITraceActivity.Kind)}: {activityRef.Kind}|" +
             $"{nameof(ITraceActivity.StartTime)}: {activityRef.StartTime.TimeOfDay}|" +
             $"{nameof(ITraceActivity.EndTime)}: {activityRef.EndTime.TimeOfDay}|" +
+            (activityRef.DriftTime == TimeSpan.Zero ? string.Empty : $"{nameof(ITraceActivity.DriftTime)}: {activityRef.DriftTime}|") +
             $"{nameof(ITraceActivity.Attributes)} ({attributes.Length}/{activityRef.Attributes.Dropped}): {string.Join(",", attributes.Select(s => $"{s.Name}: {s.Value}"))}";
 
         Items.Add(content);

@@ -95,7 +95,7 @@ public class TraceActivitySource(string name, Version? version = null) : IDispos
             {
                 var now = TimeProvider.GetDateTime();
                 activity.EndTime = activity.AnchorTime.DateTime.Add(now.GetElapsedTime(activity.AnchorTime.Timestamp));
-                activity.DriftTime = activity.Duration - now.GetElapsedTime(activity.AnchorTime.DateTime);
+                activity.DriftTime = now.GetElapsedTime(activity.AnchorTime.DateTime) - activity.Duration;
             }
 
             Parent.Activity = activity.Parent;

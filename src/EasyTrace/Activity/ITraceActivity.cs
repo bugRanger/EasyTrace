@@ -14,6 +14,7 @@ public interface ITraceActivity
     ActivityKind Kind { get; }
     DateTime StartTime { get; }
     DateTime EndTime { get; }
+    TimeSpan DriftTime { get; }
     TimeSpan Duration { get; }
     bool Recorded { get; }
     bool RemoteParent { get; }
