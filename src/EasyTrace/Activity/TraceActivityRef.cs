@@ -21,6 +21,8 @@ public readonly ref struct TraceActivityRef(TraceActivity activity)
 
     public DateTime EndTime => activity.EndTime;
 
+    public TimeSpan DriftTime => activity.DriftTime;
+
     public TimeSpan Duration => activity.Duration;
 
     public bool Recorded => activity.Recorded;

@@ -19,6 +19,8 @@ public class TraceActivitySourceBuilder
     private Dictionary<string, string>? _resources;
     private TraceActivityParent? _parent;
     private TraceActivityFactory? _factory;
+    private IClockProvider? _clockProvider;
+    private TimeSpan? _clockSyncInterval;
     private ITraceTimeProvider? _timeProvider;
     private ITraceIdentifierGenerator? _identifierGenerator;
 
@@ -29,10 +31,11 @@ public class TraceActivitySourceBuilder
         return this;
     }
 
-    public TraceActivitySourceBuilder SetTimeProvider(ITraceTimeProvider timeProvider)
+    public TraceActivitySourceBuilder SetClockProvider(IClockProvider clockProvider, TimeSpan? syncInterval = null)
     {
-        ThrowIfNotNull(_timeProvider);
-        _timeProvider = timeProvider;
+        ThrowIfNotNull(_clockProvider);
+        _clockProvider = clockProvider;
+        _clockSyncInterval = syncInterval;
         return this;
     }
 
@@ -97,7 +100,8 @@ public class TraceActivitySourceBuilder
     public TraceActivitySource Build(string name, Version? version = null)
     {
         _resources ??= GetResourceDefault();
-        _timeProvider ??= new TraceTimeProvider();
+        _clockProvider ??= new SystemClockProvider();
+        _timeProvider ??= new SyncTimeProvider(_clockProvider, _clockSyncInterval);
         _identifierGenerator ??= Xoshiro256PlusPlusShared.Instance;
 
         _parent ??= new TraceActivityParent();
