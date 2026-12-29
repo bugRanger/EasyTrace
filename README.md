@@ -24,31 +24,33 @@ AMD Ryzen 3 2200G with Radeon Vega Graphics 3.50GHz, 1 CPU, 4 logical and 4 phys
 
 Categories=AllowOnCI  
 ```
-| Method                      | AttributeType | IsExporter | Mean        | Error     | StdDev     | Ratio           | RatioSD | Gen0   | Allocated | Alloc Ratio |
-|---------------------------- |-------------- |----------- |------------:|----------:|-----------:|----------------:|--------:|-------:|----------:|------------:|
-| **System.Diagnostics.Activity** | **-**             | **False**      | **1,131.65 ns** | **22.371 ns** |  **21.971 ns** |        **baseline** |        **** | **0.5798** |    **1216 B** |            **** |
-| EasyTrace.Activity          | -             | False      |    16.68 ns |  0.244 ns |   0.228 ns |   67.87x faster |   1.57x |      - |         - |          NA |
-|                             |               |            |             |           |            |                 |         |        |           |             |
-| **System.Diagnostics.Activity** | **-**             | **True**       | **1,074.85 ns** | **21.251 ns** |  **33.085 ns** |        **baseline** |        **** | **0.5798** |    **1216 B** |            **** |
-| EasyTrace.Activity          | -             | True       |   524.01 ns | 10.300 ns |  16.337 ns |    2.05x faster |   0.09x |      - |         - |          NA |
-|                             |               |            |             |           |            |                 |         |        |           |             |
-| **System.Diagnostics.Activity** | **Double**        | **False**      | **2,707.28 ns** | **53.256 ns** | **101.325 ns** |        **baseline** |        **** | **1.5564** |    **3256 B** |            **** |
-| EasyTrace.Activity          | Double        | False      |    15.93 ns |  0.350 ns |   0.525 ns | 170.162x faster |   8.37x |      - |         - |          NA |
-|                             |               |            |             |           |            |                 |         |        |           |             |
-| **System.Diagnostics.Activity** | **Double**        | **True**       | **2,612.02 ns** | **42.183 ns** |  **37.394 ns** |        **baseline** |        **** | **1.5564** |    **3256 B** |            **** |
-| EasyTrace.Activity          | Double        | True       | 1,332.76 ns | 26.403 ns |  30.406 ns |    1.96x faster |   0.05x |      - |         - |          NA |
-|                             |               |            |             |           |            |                 |         |        |           |             |
-| **System.Diagnostics.Activity** | **Int32**         | **False**      | **2,743.77 ns** | **49.344 ns** |  **67.543 ns** |        **baseline** |        **** | **1.5564** |    **3256 B** |            **** |
-| EasyTrace.Activity          | Int32         | False      |    16.01 ns |  0.359 ns |   0.504 ns | 171.556x faster |   6.79x |      - |         - |          NA |
-|                             |               |            |             |           |            |                 |         |        |           |             |
-| **System.Diagnostics.Activity** | **Int32**         | **True**       | **2,648.66 ns** | **49.519 ns** |  **46.320 ns** |        **baseline** |        **** | **1.5564** |    **3256 B** |            **** |
-| EasyTrace.Activity          | Int32         | True       | 1,296.81 ns | 25.199 ns |  30.946 ns |    2.04x faster |   0.06x |      - |         - |          NA |
-|                             |               |            |             |           |            |                 |         |        |           |             |
-| **System.Diagnostics.Activity** | **String**        | **False**      | **2,465.47 ns** | **49.319 ns** |  **62.373 ns** |        **baseline** |        **** | **1.2093** |    **2536 B** |            **** |
-| EasyTrace.Activity          | String        | False      |    15.70 ns |  0.346 ns |   0.496 ns | 157.187x faster |   6.17x |      - |         - |          NA |
-|                             |               |            |             |           |            |                 |         |        |           |             |
-| **System.Diagnostics.Activity** | **String**        | **True**       | **2,423.92 ns** | **47.133 ns** |  **57.883 ns** |        **baseline** |        **** | **1.2093** |    **2536 B** |            **** |
-| EasyTrace.Activity          | String        | True       | 1,377.03 ns | 26.858 ns |  25.123 ns |    1.76x faster |   0.05x |      - |         - |          NA |
+| Method                          | AttributeType  | IsExporter  |             Ratio |       Gen0 |   Allocated |
+| ------------------------------- | -------------- | ----------- | ----------------: | ---------: | ----------: |
+| **System.Diagnostics.Activity** | **-**          | **False**   |      **baseline** | **0.5798** |  **1216 B** |
+| EasyTrace.Activity              | -              | False       |     67.87x faster |          - |           - |
+|                                 |                |             |                   |            |             |
+| **System.Diagnostics.Activity** | **-**          | **True**    |      **baseline** | **0.5798** |  **1216 B** |
+| EasyTrace.Activity              | -              | True        |      2.05x faster |          - |           - |
+|                                 |                |             |                   |            |             |
+| **System.Diagnostics.Activity** | **Double**     | **False**   |      **baseline** | **1.5564** |  **3256 B** |
+| EasyTrace.Activity              | Double         | False       |   170.162x faster |          - |           - |
+|                                 |                |             |                   |            |             |
+| **System.Diagnostics.Activity** | **Double**     | **True**    |      **baseline** | **1.5564** |  **3256 B** |
+| EasyTrace.Activity              | Double         | True        |      1.96x faster |          - |           - |
+|                                 |                |             |                   |            |             |
+| **System.Diagnostics.Activity** | **Int32**      | **False**   |      **baseline** | **1.5564** |  **3256 B** |
+| EasyTrace.Activity              | Int32          | False       |   171.556x faster |          - |           - |
+|                                 |                |             |                   |            |             |
+| **System.Diagnostics.Activity** | **Int32**      | **True**    |      **baseline** | **1.5564** |  **3256 B** |
+| EasyTrace.Activity              | Int32          | True        |      2.04x faster |          - |           - |
+|                                 |                |             |                   |            |             |
+| **System.Diagnostics.Activity** | **String**     | **False**   |      **baseline** | **1.2093** |  **2536 B** |
+| EasyTrace.Activity              | String         | False       |   157.187x faster |          - |           - |
+|                                 |                |             |                   |            |             |
+| **System.Diagnostics.Activity** | **String**     | **True**    |      **baseline** | **1.2093** |  **2536 B** |
+| EasyTrace.Activity              | String         | True        |      1.76x faster |          - |           - |
+
+Full version [here](src/EasyTrace.Benchmarks/bin/Release/net9.0/results/EasyTrace.Benchmarks.MemoryBenchmark-report-github.md)
 
 ### Generation and export activity (via [.NET OpenTelemetry](https://github.com/open-telemetry/opentelemetry-dotnet))
 ```
@@ -58,10 +60,12 @@ AMD Ryzen 3 2200G with Radeon Vega Graphics 3.50GHz, 1 CPU, 4 logical and 4 phys
   [Host]     : .NET 9.0.14 (9.0.14, 9.0.1426.11910), X64 RyuJIT x86-64-v3
   DefaultJob : .NET 9.0.14 (9.0.14, 9.0.1426.11910), X64 RyuJIT x86-64-v3
 ```
-| Method                      | Mean       | Error    | StdDev   | Ratio        | RatioSD | Gen0   | Socket.Send | Allocated | Alloc Ratio |
-|---------------------------- |-----------:|---------:|---------:|-------------:|--------:|-------:|------------:|----------:|------------:|
-| System.Diagnostics.Activity | 1,304.7 ns | 25.63 ns | 44.88 ns |     baseline |         | 0.5798 |       29306 |    1234 B |             |
-| EasyTrace.Activity          |   559.3 ns | 11.20 ns | 20.76 ns | 2.34x faster |   0.12x |      - |       40390 |         - |          NA |
+| Method                      |        Ratio |   Gen0 | Socket.Send | Allocated |
+| --------------------------- | -----------: | -----: | ----------: | --------: |
+| System.Diagnostics.Activity |     baseline | 0.5798 |       29306 |    1234 B |
+| EasyTrace.Activity          | 2.34x faster |      - |       40390 |         - |
+
+Full version [here](src/EasyTrace.Benchmarks/bin/Release/net9.0/results/EasyTrace.Benchmarks.OtlpExportBenchmark-report-github.md)
 
 ## 💡 Usage
 
