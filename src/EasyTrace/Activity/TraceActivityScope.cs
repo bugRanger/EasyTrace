@@ -3,9 +3,16 @@ using EasyTrace.Attribute;
 
 namespace EasyTrace.Activity;
 
-public ref struct TraceActivityScope(TraceActivity? activity) : IDisposable
+public struct TraceActivityScope : IDisposable
 {
-    private TraceActivity? _activity = activity;
+    private readonly int _version;
+    private TraceActivity? _activity;
+
+    public TraceActivityScope(int version, TraceActivity? activity)
+    {
+        _version = version;
+        _activity = activity;
+    }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void SetAttribute(in TraceAttributeFieldRef name, in TraceAttributeFieldRef field)
@@ -15,8 +22,7 @@ public ref struct TraceActivityScope(TraceActivity? activity) : IDisposable
 
     public void Dispose()
     {
-        var local = _activity;
+        _activity?.Source?.Stop(_activity, _version);
         _activity = null;
-        local?.Source.Stop(local);
     }
 }

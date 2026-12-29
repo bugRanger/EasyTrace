@@ -13,11 +13,12 @@ public class TraceActivity : ITraceActivity, ICopiable<TraceActivity>
         Attributes = new TraceAttributeList(limits.AttributeCount, limits.AttributeNameLen, limits.AttributeValueLen);
     }
 
+    internal int _version;
     public TraceActivity? Parent { get; internal set; }
     public TraceIdentifier TraceId { get; } = TraceIdentifier.CreateTraceId();
     public TraceIdentifier SpanId { get; } = TraceIdentifier.CreateSpanId();
     public TraceIdentifier ParentId { get; } = TraceIdentifier.CreateSpanId();
-    public TraceActivitySource Source { get; internal set; } = TraceActivitySource.Empty;
+    public TraceActivitySource Source { get; internal set; }
     public string OperationName { get; set; } = string.Empty;
     public ActivityKind Kind { get; set; }
     public DateTimeAnchor AnchorTime { get; set; }
@@ -31,7 +32,7 @@ public class TraceActivity : ITraceActivity, ICopiable<TraceActivity>
 
     public void Clear()
     {
-        Source = TraceActivitySource.Empty;
+        Source = null!;
         OperationName = string.Empty;
         AnchorTime = DateTimeAnchor.MinValue;
         DriftTime = TimeSpan.Zero;
