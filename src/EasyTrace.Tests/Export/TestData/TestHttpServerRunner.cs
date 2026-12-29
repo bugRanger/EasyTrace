@@ -11,7 +11,7 @@ public ref struct TestHttpServerRunner : IDisposable
     public TestHttpServerRunner(IPAddress address, int port)
     {
         var server = new TestHttpServer(address, port, Cache);
-        Assert.True(server.Start());
+        Assert.That(server.Start(), Is.True);
         while (!server.IsStarted)
         {
             Thread.Yield();
@@ -25,7 +25,7 @@ public ref struct TestHttpServerRunner : IDisposable
         // Stop HTTP-server.
         if (_server == null) return;
 
-        Assert.True(_server.Stop());
+        Assert.That(_server.Stop(), Is.True);
         while (_server.IsStarted)
         {
             Thread.Yield();

@@ -15,7 +15,6 @@ public interface ITraceActivity
     DateTime StartTime { get; }
     DateTime EndTime { get; }
     TimeSpan DriftTime { get; }
-    TimeSpan Duration { get; }
     bool Recorded { get; }
     bool RemoteParent { get; }
     TraceAttributeList Attributes { get; }
