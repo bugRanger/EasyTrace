@@ -7,7 +7,6 @@ public class ContextAsyncLocal(IFactory<TraceActivity> factory) : ITraceActivity
 {
     private readonly AsyncLocal<TraceActivity?> _currentLocal = new();
 
-
     public TraceActivity? Current
     {
         get => _currentLocal.Value;

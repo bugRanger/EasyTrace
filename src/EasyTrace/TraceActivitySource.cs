@@ -15,27 +15,29 @@ public class TraceActivitySource : IDisposable
     public string Name { get; init; } = null!;
 
     public string? Version { get; init; }
-    internal ITraceActivityContext Context { get; init; } = null!;
+
     internal ITraceTimeProvider TimeProvider { get; init; } = null!;
     internal ITraceIdentifierGenerator IdentifierGenerator { get; init; } = null!;
     internal KeyValuePair<string, string>[] Resources { get; init; } = [];
     internal BatchExporter? BatchExporter { get; set; }
     internal GroupInterceptor? GroupInterceptor { get; set; }
 
-    public TraceActivityScope Start(
+    internal (int, TraceActivity?) Start<T>(
+        T context,
         [CallerMemberName] string operationName = "",
         ActivityKind kind = ActivityKind.Internal)
+        where T : ITraceActivityContext
     {
         if (BatchExporter is not { IsActive: true } && GroupInterceptor is not { IsActive: true })
         {
-            return new TraceActivityScope(0, null);
+            return (0, null);
         }
 
-        var activity = Context.Pool.Rent();
+        var activity = context.Pool.Rent();
         var version = Interlocked.Increment(ref activity._version);
         activity.Source = this;
 
-        if (Context.Current == null)
+        if (context.Current == null)
         {
             activity.Parent = null;
             activity.ParentId.Clear();
@@ -43,9 +45,9 @@ public class TraceActivitySource : IDisposable
         }
         else
         {
-            activity.Parent = Context.Current;
-            activity.ParentId.CopyFrom(Context.Current.SpanId);
-            activity.TraceId.CopyFrom(Context.Current.TraceId);
+            activity.Parent = context.Current;
+            activity.ParentId.CopyFrom(context.Current.SpanId);
+            activity.TraceId.CopyFrom(context.Current.TraceId);
         }
 
         activity.SpanId.Generate(IdentifierGenerator);
@@ -57,22 +59,23 @@ public class TraceActivitySource : IDisposable
         // TODO: Support mark if parent is remote.
         activity.RemoteParent = false;
 
-        Context.Current = activity;
+        context.Current = activity;
 
         scoped var activityRef = new TraceActivityRef(activity);
         GroupInterceptor?.Start(activityRef);
 
-        return new TraceActivityScope(version, activity);
+        return (version, activity);
     }
 
-    public void Stop(TraceActivity activity, int version)
+    internal void Stop<T>(int version, TraceActivity activity, T context)
+        where T : ITraceActivityContext
     {
         var versionNext = activity._version + 1;
         if (Interlocked.CompareExchange(ref activity._version, versionNext, version) != version)
         {
             return;
         }
-        
+
         try
         {
             if (activity.EndTime == DateTime.MinValue)
@@ -81,8 +84,8 @@ public class TraceActivitySource : IDisposable
                 activity.EndTime = activity.AnchorTime.DateTime.Add(now.GetElapsedTime(activity.AnchorTime.Timestamp));
                 activity.DriftTime = now.GetElapsedTime(activity.AnchorTime.DateTime) - activity.Duration;
             }
-            
-            Context.Current = activity.Parent;
+
+            context.Current = activity.Parent;
             scoped var activityRef = new TraceActivityRef(activity);
 
             GroupInterceptor?.Stop(in activityRef);
@@ -94,13 +97,8 @@ public class TraceActivitySource : IDisposable
         finally
         {
             activity.Clear();
-            Context.Pool.Return(activity);
+            context.Pool.Return(activity);
         }
-    }
-
-    ~TraceActivitySource()
-    {
-        Dispose(false);
     }
 
     public void Dispose()

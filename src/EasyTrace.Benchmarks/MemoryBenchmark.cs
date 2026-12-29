@@ -21,7 +21,7 @@ public class MemoryBenchmark
     private static ActivitySource? _activitySource;
     private static FakeProcessor? _activityProcessor;
 
-    private static TraceActivitySource? _traceActivitySource;
+    private static TraceActivitySourceLocal? _traceActivitySource;
     private static FakeInterceptor? _traceActivityInterceptor;
 
     private const int AttributeCount = 10;
@@ -112,6 +112,6 @@ public class MemoryBenchmark
             builder.AddInterceptor(_traceActivityInterceptor);
         }
 
-        _traceActivitySource = builder.Build(nameof(OtlpExportBenchmark));
+        _traceActivitySource = builder.BuildLocal(nameof(OtlpExportBenchmark));
     }
 }

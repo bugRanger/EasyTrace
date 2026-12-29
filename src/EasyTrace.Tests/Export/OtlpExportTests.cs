@@ -45,7 +45,7 @@ public class OtlpExportTests
                     EndPoint = endPoint,
                     BufferCapacity = 1024 * 4,
                 })
-                .Build(nameof(ActivityExportTests));
+                .BuildLocal(nameof(ActivityExportTests));
 
             // Act
             // - Make activity for batch export.
@@ -115,8 +115,8 @@ public class OtlpExportTests
                 });
 
             // - Make activity source.
-            var source1 = builder.Build("Source1");
-            var source2 = builder.Build("Source2");
+            var source1 = builder.BuildLocal("Source1");
+            var source2 = builder.BuildLocal("Source2");
 
             // Act
             // - Make activity for batch export.
@@ -170,7 +170,7 @@ public class OtlpExportTests
                     EndPoint = endPoint,
                     BufferCapacity = 1024,
                 })
-                .Build(nameof(HttpExportWithHighStressLoad));
+                .BuildLocal(nameof(HttpExportWithHighStressLoad));
 
             // Act
             for (var i = 0; i < 500; i++)

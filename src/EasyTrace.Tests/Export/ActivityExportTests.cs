@@ -37,7 +37,7 @@ public class ActivityExportTests
                 ScheduledDelay = TimeSpan.FromMicroseconds(100),
             })
             .AddExporter(inMemoryExporter)
-            .Build(nameof(ActivityExportTests));
+            .BuildLocal(nameof(ActivityExportTests));
 
         // Act
         {
@@ -69,7 +69,7 @@ public class ActivityExportTests
                 ScheduledDelay = TimeSpan.FromMicroseconds(100),
             })
             .AddExporter(inMemoryExporter)
-            .Build(nameof(ActivityExportTests));
+            .BuildLocal(nameof(ActivityExportTests));
 
         // Act
         {
@@ -98,7 +98,7 @@ public class ActivityExportTests
                 ScheduledDelay = TimeSpan.FromMicroseconds(100),
             })
             .AddExporter(inMemoryExporter)
-            .Build(nameof(ActivityExportTests));
+            .BuildLocal(nameof(ActivityExportTests));
 
         // Act
         {
@@ -126,7 +126,7 @@ public class ActivityExportTests
                 ScheduledDelay = TimeSpan.FromMicroseconds(100),
             })
             .AddExporter(inMemoryExporter)
-            .Build(nameof(ActivityExportTests));
+            .BuildLocal(nameof(ActivityExportTests));
 
         // Act
         for (var i = 0; i < 10; i++)
@@ -155,7 +155,7 @@ public class ActivityExportTests
                 ScheduledDelay = TimeSpan.Zero,
             })
             .AddExporter(inMemoryExporter)
-            .Build(nameof(ActivityExportTests));
+            .BuildLocal(nameof(ActivityExportTests));
 
         // Act
         {
@@ -185,7 +185,7 @@ public class ActivityExportTests
                 ScheduledDelay = scheduledDelayMilliseconds,
             })
             .AddExporter(inMemoryExporter)
-            .Build(nameof(ActivityExportTests));
+            .BuildLocal(nameof(ActivityExportTests));
 
         // Act
         {
@@ -221,7 +221,7 @@ public class ActivityExportTests
                 ScheduledDelay = TimeSpan.FromMicroseconds(100),
             })
             .AddExporter(inMemoryExporter)
-            .Build(nameof(ActivityExportTests));
+            .BuildLocal(nameof(ActivityExportTests));
 
         // Act
         {
@@ -265,7 +265,7 @@ public class ActivityExportTests
                 ScheduledDelay = TimeSpan.FromMicroseconds(100),
             })
             .AddExporter(inMemoryExporter)
-            .Build(nameof(ActivityExportTests));
+            .BuildLocal(nameof(ActivityExportTests));
 
         // Act
         {
@@ -319,7 +319,7 @@ public class ActivityExportTests
                 ShutdownDelay = TimeSpan.FromSeconds(5),
             })
             .AddExporter(inMemoryExporter)
-            .Build(nameof(ActivityExportTests));
+            .BuildLocal(nameof(ActivityExportTests));
 
         // Act
         // @formatter:off
@@ -349,7 +349,7 @@ public class ActivityExportTests
                 ShutdownDelay = flushDelay.Divide(2),
             })
             .AddExporter(inMemoryExporter)
-            .Build(nameof(ActivityExportTests));
+            .BuildLocal(nameof(ActivityExportTests));
 
         // Act
         // @formatter:off
@@ -374,7 +374,7 @@ public class ActivityExportTests
                 MaxExportSize = 1,
             })
             .AddExporter(inMemoryExporter)
-            .Build(nameof(ActivityExportTests));
+            .BuildLocal(nameof(ActivityExportTests));
 
         var scope = source.Start();
 
@@ -407,7 +407,7 @@ public class ActivityExportTests
                 MaxExportSize = 1,
             })
             .AddExporter(inMemoryExporter)
-            .Build(nameof(ActivityExportTests));
+            .BuildLocal(nameof(ActivityExportTests));
 
         // Act
         {
@@ -440,7 +440,7 @@ public class ActivityExportTests
                 MaxExportSize = 1,
             })
             .AddExporter(inMemoryExporter)
-            .Build(nameof(ActivityExportTests));
+            .BuildLocal(nameof(ActivityExportTests));
 
         // Act
         {
@@ -473,7 +473,7 @@ public class ActivityExportTests
                 MaxExportSize = 2,
             })
             .AddExporter(inMemoryExporter)
-            .Build(nameof(ActivityExportTests));
+            .BuildLocal(nameof(ActivityExportTests));
 
         // Act
         {
@@ -500,13 +500,12 @@ public class ActivityExportTests
         var source = new TraceActivitySourceBuilder()
             .SetIdentifierGenerator(MoqIdentGenerator.Sequence(2))
             .SetClockProvider(new MoqClockProvider())
-            .SetContextMode(ContextMode.AsyncState)
             .SetBatchExportOptions(new BatchExportOptions
             {
                 MaxExportSize = 2,
             })
             .AddExporter(inMemoryExporter)
-            .Build(nameof(ActivityExportTests));
+            .BuildAsync(nameof(ActivityExportTests));
 
         // Act
         {
@@ -533,13 +532,12 @@ public class ActivityExportTests
         var source = new TraceActivitySourceBuilder()
             .SetIdentifierGenerator(MoqIdentGenerator.Sequence(2))
             .SetClockProvider(new MoqClockProvider())
-            .SetContextMode(ContextMode.AsyncState)
             .SetBatchExportOptions(new BatchExportOptions
             {
                 MaxExportSize = 2,
             })
             .AddExporter(inMemoryExporter)
-            .Build(nameof(ActivityExportTests));
+            .BuildAsync(nameof(ActivityExportTests));
 
         // Act
         {

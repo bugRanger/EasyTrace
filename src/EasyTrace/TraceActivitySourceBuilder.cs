@@ -1,6 +1,5 @@
 using System.Runtime.CompilerServices;
 using EasyTrace.Activity;
-using EasyTrace.Activity.Context;
 using EasyTrace.Export;
 using EasyTrace.Export.Batch;
 using EasyTrace.Export.Otlp.Http;
@@ -11,14 +10,6 @@ using EasyTrace.Time;
 
 namespace EasyTrace;
 
-// TODO: Delete after testing.
-public enum ContextMode
-{
-    ThreadLocal,
-    AsyncLocal,
-    AsyncState,
-}
-
 public class TraceActivitySourceBuilder
 {
     private readonly List<ITraceActivityInterceptor> _interceptors = [];
@@ -26,14 +17,12 @@ public class TraceActivitySourceBuilder
     private BatchExportOptions? _batchExportOptions;
     private BatchExporter? _batchExporter;
     private Dictionary<string, string>? _resources;
-    private ContextMode? _contextMode;
     private TraceActivityFactory? _factory;
     private IClockProvider? _clockProvider;
     private TimeSpan? _clockSyncInterval;
     private TraceActivityLimits? _limits;
     private ITraceTimeProvider? _timeProvider;
     private ITraceIdentifierGenerator? _identifierGenerator;
-    private ITraceActivityContext? _context;
 
     public TraceActivitySourceBuilder SetLimits(TraceActivityLimits limits)
     {
@@ -62,13 +51,6 @@ public class TraceActivitySourceBuilder
         ThrowIfNotNull(_batchExportOptions);
         batchExportOptions.Validate();
         _batchExportOptions = batchExportOptions;
-        return this;
-    }
-
-    public TraceActivitySourceBuilder SetContextMode(ContextMode value)
-    {
-        ThrowIfNotNull(_contextMode);
-        _contextMode ??= value;
         return this;
     }
 
@@ -117,35 +99,42 @@ public class TraceActivitySourceBuilder
 
     public TraceActivitySource Build(string name, Version? version = null)
     {
+        Prepare();
+
+        return new TraceActivitySource
+        {
+            Name = name,
+            Version = version?.ToString(),
+            TimeProvider = _timeProvider!,
+            IdentifierGenerator = _identifierGenerator!,
+            Resources = [.. _resources!],
+            BatchExporter = _batchExporter,
+            GroupInterceptor = new GroupInterceptor([.. _interceptors]),
+        };
+    }
+
+    public TraceActivitySourceLocal BuildLocal(string name, Version? version = null)
+    {
+        var source = Build(name, version);
+        return new TraceActivitySourceLocal(_factory!, source);
+    }
+
+    public TraceActivitySourceAsync BuildAsync(string name, Version? version = null, bool useState = false)
+    {
+        var source = Build(name, version);
+        return new TraceActivitySourceAsync(useState, _factory!, source);
+    }
+
+    private void Prepare()
+    {
         _resources ??= GetResourceDefault();
         _clockProvider ??= new SystemClockProvider();
         _timeProvider ??= new SyncTimeProvider(_clockProvider, _clockSyncInterval);
         _identifierGenerator ??= Xoshiro256PlusPlusShared.Instance;
 
         _factory ??= new TraceActivityFactory(_limits ?? new TraceActivityLimits());
-        _context ??= _contextMode switch
-        {
-            null => new ContextThreadLocal(_factory),
-            ContextMode.ThreadLocal => new ContextThreadLocal(_factory),
-            ContextMode.AsyncLocal => new ContextAsyncLocal(_factory),
-            ContextMode.AsyncState => new ContextAsyncState(_factory),
-            _ => throw new ArgumentOutOfRangeException()
-        };
-
         _batchExportOptions ??= new BatchExportOptions();
         _batchExporter ??= new BatchExporter(new GroupExporter([.. _exporters]), _factory, _batchExportOptions);
-
-        return new TraceActivitySource
-        {
-            Name = name,
-            Version = version?.ToString(),
-            Context = _context,
-            TimeProvider = _timeProvider,
-            IdentifierGenerator = _identifierGenerator,
-            Resources = [.. _resources],
-            BatchExporter = _batchExporter,
-            GroupInterceptor = new GroupInterceptor([.. _interceptors]),
-        };
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]

@@ -33,9 +33,9 @@ public class OtlpExportBenchmark
     private static FakeProcessor? _activityProcessor;
 
     private static FakeInterceptor? _traceActivityInterceptor;
-    private static TraceActivitySource? _traceActivitySourceThreadLocal;
-    private static TraceActivitySource? _traceActivitySourceAsyncLocal;
-    private static TraceActivitySource? _traceActivitySourceAsyncState;
+    private static TraceActivitySourceLocal? _traceActivitySourceThreadLocal;
+    private static TraceActivitySourceAsync? _traceActivitySourceAsyncLocal;
+    private static TraceActivitySourceAsync? _traceActivitySourceAsyncState;
 
     private static SocketDiagnoser? _socketDiagnoser;
 
@@ -53,9 +53,9 @@ public class OtlpExportBenchmark
         SetupSocketDiagnoser();
         SetupActivitySource();
 
-        _traceActivitySourceThreadLocal = SetupTraceActivity(ContextMode.ThreadLocal);
-        _traceActivitySourceAsyncLocal = SetupTraceActivity(ContextMode.AsyncLocal);
-        _traceActivitySourceAsyncState = SetupTraceActivity(ContextMode.AsyncState);
+        _traceActivitySourceThreadLocal = SetupTraceActivityLocal();
+        _traceActivitySourceAsyncLocal = SetupTraceActivityAsync(useState: false);
+        _traceActivitySourceAsyncState = SetupTraceActivityAsync(useState: true);
     }
 
     [GlobalCleanup]
@@ -79,31 +79,44 @@ public class OtlpExportBenchmark
     }
 
     [Benchmark(Description = "EasyTrace.Activity.ThreadLocal")]
-    public async Task TraceActivity_ThreadLocal() => await TraceActivity(_traceActivitySourceThreadLocal!);
+    public async Task TraceActivity_ThreadLocal() => await ProcessLocal(_traceActivitySourceThreadLocal!);
 
     [Benchmark(Description = "EasyTrace.Activity.AsyncLocal")]
-    public async Task TraceActivity_AsyncLocal() => await TraceActivity(_traceActivitySourceAsyncLocal!);
+    public async Task TraceActivity_AsyncLocal() => await ProcessAsync(_traceActivitySourceAsyncLocal!);
 
     [Benchmark(Description = "EasyTrace.Activity.AsyncState")]
-    public async Task TraceActivity_AsyncState() => await TraceActivity(_traceActivitySourceAsyncState!);
+    public async Task TraceActivity_AsyncState() => await ProcessAsync(_traceActivitySourceAsyncState!);
 
-    private async Task TraceActivity<T>(T traceActivitySource)
-        where T : TraceActivitySource
-    { 
+    private Task ProcessLocal(TraceActivitySourceLocal traceActivitySource)
+    {
         for (var i = 0; i < ActivityCount; i++)
         {
             using var activity1 = traceActivitySource!.Start();
             // Имитация асинхронного переключения контекста
             if (Async)
             {
-                if (traceActivitySource == _traceActivitySourceThreadLocal)
-                {
-                    // TODO: Правильный путь сделать через билдер два типа источника (thread/async), в случае первого сделать ошибки сборки.
-                    throw new NotSupportedException();
-                }
+                // TODO: Правильный путь сделать через билдер два типа источника (thread/async), в случае первого сделать ошибки сборки.
+                throw new NotSupportedException();
+            }
 
+            using var activity2 = traceActivitySource.Start();
+        }
+
+        _consumer.Consume(_traceActivityInterceptor!.TotalEvents);
+        return Task.CompletedTask;
+    }
+
+    private async Task ProcessAsync(TraceActivitySourceAsync traceActivitySource)
+    {
+        for (var i = 0; i < ActivityCount; i++)
+        {
+            using var activity1 = traceActivitySource!.Start();
+            // Имитация асинхронного переключения контекста
+            if (Async)
+            {
                 await Task.Yield();
             }
+
             using var activity2 = traceActivitySource.Start();
         }
 
@@ -132,7 +145,7 @@ public class OtlpExportBenchmark
             .Build();
     }
 
-    private static TraceActivitySource SetupTraceActivity(ContextMode contextMode)
+    private static TraceActivitySourceLocal SetupTraceActivityLocal()
     {
         _traceActivityInterceptor ??= new FakeInterceptor();
         return new TraceActivitySourceBuilder()
@@ -141,9 +154,22 @@ public class OtlpExportBenchmark
                 MaxQueueSize = ExportBatchSize * 2,
                 MaxExportSize = ExportBatchSize,
             })
-            .SetContextMode(contextMode)
             .AddInterceptor(_traceActivityInterceptor)
             .AddOtlpExporter(new HttpExportParameters())
-            .Build(nameof(OtlpExportBenchmark));
+            .BuildLocal(nameof(OtlpExportBenchmark));
+    }
+
+    private static TraceActivitySourceAsync SetupTraceActivityAsync(bool useState)
+    {
+        _traceActivityInterceptor ??= new FakeInterceptor();
+        return new TraceActivitySourceBuilder()
+            .SetBatchExportOptions(new BatchExportOptions
+            {
+                MaxQueueSize = ExportBatchSize * 2,
+                MaxExportSize = ExportBatchSize,
+            })
+            .AddInterceptor(_traceActivityInterceptor)
+            .AddOtlpExporter(new HttpExportParameters())
+            .BuildAsync(nameof(OtlpExportBenchmark), useState: useState);
     }
 }

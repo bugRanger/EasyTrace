@@ -24,7 +24,7 @@ public class ProtobufSerializeTests
             ActivityTraceId.CreateFromString("0af7651916cd43dd8448eb211c80319c"),
             ActivitySpanId.CreateFromString("b7ad6b7169203331"));
 
-        var sourceEmpty = new TraceActivitySourceBuilder()
+        var source = new TraceActivitySourceBuilder()
             .SetResources(new Dictionary<string, string>
             {
                 ["telemetry.sdk.name"] = "easytrace",
@@ -34,7 +34,7 @@ public class ProtobufSerializeTests
             })
             .Build("TestSource");
 
-        var serializer = new ProtobufSerializer(new ProtobufStream(1_024), sourceEmpty);
+        var serializer = new ProtobufSerializer(new ProtobufStream(1_024), source);
         var activity = new TraceActivity(new TraceActivityLimits())
         {
             OperationName = "TestActivity",
@@ -61,11 +61,11 @@ public class ProtobufSerializeTests
             ActivityTraceId.CreateFromString("0af7651916cd43dd8448eb211c80319c"),
             ActivitySpanId.CreateFromString("b7ad6b7169203331"));
 
-        var sourceEmpty = new TraceActivitySourceBuilder()
+        var source = new TraceActivitySourceBuilder()
             .SetResources([])
             .Build("TestSource");
 
-        var serializer = new ProtobufSerializer(new ProtobufStream(1_024), sourceEmpty);
+        var serializer = new ProtobufSerializer(new ProtobufStream(1_024), source);
         var activity = new TraceActivity(new TraceActivityLimits())
         {
             OperationName = "TestActivity",
@@ -99,7 +99,7 @@ public class ProtobufSerializeTests
             ActivityTraceId.CreateFromString("0af7651916cd43dd8448eb211c80319c"),
             ActivitySpanId.CreateFromString("b7ad6b7169203331"));
 
-        var sourceEmpty = new TraceActivitySourceBuilder()
+        var source = new TraceActivitySourceBuilder()
             .SetResources(new Dictionary<string, string>
             {
                 ["telemetry.sdk.name"] = "easytrace",
@@ -109,7 +109,7 @@ public class ProtobufSerializeTests
             })
             .Build("TestSource");
 
-        var serializer = new ProtobufSerializer(new ProtobufStream(2_048), sourceEmpty);
+        var serializer = new ProtobufSerializer(new ProtobufStream(2_048), source);
         var activity = new TraceActivity(new TraceActivityLimits
         {
             AttributeCount = 2,

@@ -1,18 +1,12 @@
 ﻿using System.Runtime.CompilerServices;
+using EasyTrace.Activity.Context;
 using EasyTrace.Attribute;
 
 namespace EasyTrace.Activity;
 
-public struct TraceActivityScope : IDisposable
+public ref struct TraceActivityScope(ContextLocal context, int version, TraceActivity? activity) : IDisposable
 {
-    private readonly int _version;
-    private TraceActivity? _activity;
-
-    public TraceActivityScope(int version, TraceActivity? activity)
-    {
-        _version = version;
-        _activity = activity;
-    }
+    private TraceActivity? _activity = activity;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void SetAttribute(in TraceAttributeFieldRef name, in TraceAttributeFieldRef field)
@@ -22,7 +16,7 @@ public struct TraceActivityScope : IDisposable
 
     public void Dispose()
     {
-        _activity?.Source?.Stop(_activity, _version);
-        _activity = null;
+        var activity = Interlocked.Exchange(ref _activity, null);
+        activity?.Source.Stop(version, activity, context);
     }
 }
