@@ -73,6 +73,8 @@ public class OtlpExportBenchmark
             // Имитация асинхронного переключения контекста
             if (Async) await Task.Yield();
             using var activity2 = _activitySource.StartActivity();
+            activity2!.Stop();
+            activity1!.Stop();
         }
 
         _consumer.Consume(_activityProcessor!.TotalEvents);
@@ -112,11 +114,7 @@ public class OtlpExportBenchmark
         {
             using var activity1 = traceActivitySource!.Start();
             // Имитация асинхронного переключения контекста
-            if (Async)
-            {
-                await Task.Yield();
-            }
-
+            if (Async) await Task.Yield();
             using var activity2 = traceActivitySource.Start();
         }
 
@@ -149,13 +147,13 @@ public class OtlpExportBenchmark
     {
         _traceActivityInterceptor ??= new FakeInterceptor();
         return new TraceActivitySourceBuilder()
+            .AddOtlpExporter(new HttpExportParameters())
             .SetBatchExportOptions(new BatchExportOptions
             {
                 MaxQueueSize = ExportBatchSize * 2,
                 MaxExportSize = ExportBatchSize,
             })
             .AddInterceptor(_traceActivityInterceptor)
-            .AddOtlpExporter(new HttpExportParameters())
             .BuildLocal(nameof(OtlpExportBenchmark));
     }
 
@@ -163,13 +161,13 @@ public class OtlpExportBenchmark
     {
         _traceActivityInterceptor ??= new FakeInterceptor();
         return new TraceActivitySourceBuilder()
+            .AddOtlpExporter(new HttpExportParameters())
             .SetBatchExportOptions(new BatchExportOptions
             {
                 MaxQueueSize = ExportBatchSize * 2,
                 MaxExportSize = ExportBatchSize,
             })
             .AddInterceptor(_traceActivityInterceptor)
-            .AddOtlpExporter(new HttpExportParameters())
             .BuildAsync(nameof(OtlpExportBenchmark), useState: useState);
     }
 }

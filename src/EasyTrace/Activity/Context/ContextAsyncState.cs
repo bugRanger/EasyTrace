@@ -35,8 +35,8 @@ public class ContextAsyncState : ITraceActivityContext
 
     public ContextAsyncState(IFactory<TraceActivity> factory)
     {
-        Pool = new DefaultObjectPool(factory);
         (_currentState, _currentContext) = AssemblyCreate<TraceActivity>();
+        Pool = new DefaultObjectPool(factory);
     }
 
     private static (IAsyncState State, IAsyncContext<T> Context) AssemblyCreate<T>() where T : class

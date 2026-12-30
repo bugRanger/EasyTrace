@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using EasyTrace.Activity;
+using EasyTrace.Activity.Context;
 using EasyTrace.Export;
 using EasyTrace.Export.Batch;
 using EasyTrace.Export.Otlp.Http;
@@ -20,6 +21,7 @@ public class TraceActivitySourceBuilder
     private TraceActivityFactory? _factory;
     private IClockProvider? _clockProvider;
     private TimeSpan? _clockSyncInterval;
+    private ITraceActivityContext? _context;
     private TraceActivityLimits? _limits;
     private ITraceTimeProvider? _timeProvider;
     private ITraceIdentifierGenerator? _identifierGenerator;
@@ -116,13 +118,17 @@ public class TraceActivitySourceBuilder
     public TraceActivitySourceLocal BuildLocal(string name, Version? version = null)
     {
         var source = Build(name, version);
-        return new TraceActivitySourceLocal(_factory!, source);
+        var context = _context as ContextLocal ?? new ContextLocal(_factory!);
+        _context = context;
+        return new TraceActivitySourceLocal(context, source);
     }
 
-    public TraceActivitySourceAsync BuildAsync(string name, Version? version = null, bool useState = false)
+    public TraceActivitySourceAsync BuildAsync(string name, Version? version = null, bool useState = true)
     {
         var source = Build(name, version);
-        return new TraceActivitySourceAsync(useState, _factory!, source);
+        var context = _context as ContextAsync ?? new ContextAsync(_factory!, useState);
+        _context = context;
+        return new TraceActivitySourceAsync(context, source);
     }
 
     private void Prepare()

@@ -6,16 +6,14 @@ using EasyTrace.Export.Batch.Buffer;
 
 namespace EasyTrace;
 
-public sealed class TraceActivitySourceAsync(bool useState, IFactory<TraceActivity> factory, TraceActivitySource activitySource) : IDisposable
+public sealed class TraceActivitySourceAsync(ContextAsync contextAsync, TraceActivitySource activitySource) : IDisposable
 {
-    private readonly ContextAsync _context = new(factory, useState);
-    
-    public TraceActivityScopeAsync Start(
+    public TraceActivityScope Start(
         [CallerMemberName] string operationName = "",
         ActivityKind kind = ActivityKind.Internal)
     {
-        var (version, activity) = activitySource.Start(_context, operationName, kind);
-        return new TraceActivityScopeAsync(_context, version, activity, activitySource);
+        var (version, activity) = activitySource.Start(contextAsync, operationName, kind);
+        return new TraceActivityScope(contextAsync, version, activity, activitySource);
     }
 
     public void Dispose()

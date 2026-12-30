@@ -5,20 +5,20 @@ namespace EasyTrace.Activity.Context;
 
 public class ContextLocal(IFactory<TraceActivity> factory) : ITraceActivityContext
 {
-    private readonly ThreadLocal<ActivityContext> _contextThreadLocal = new(() => new ActivityContext(factory));
+    private readonly ThreadLocal<ActivityContext> _context = new(() => new ActivityContext(factory));
 
     public TraceActivity? Current
     {
-        get => _contextThreadLocal.Value!.Current;
-        set => _contextThreadLocal.Value!.Current = value;
+        get => _context.Value!.Current;
+        set => _context.Value!.Current = value;
     }
 
-    public ITraceActivityPool Pool => _contextThreadLocal.Value!.Pool;
-}
+    public ITraceActivityPool Pool => _context.Value!.Pool;
 
-internal class ActivityContext(IFactory<TraceActivity> factory) : ITraceActivityContext
-{
-    public TraceActivity? Current { get; set; }
+    private class ActivityContext(IFactory<TraceActivity> factory) : ITraceActivityContext
+    {
+        public TraceActivity? Current { get; set; }
 
-    public ITraceActivityPool Pool { get; } = new UnboundedQueue(256, factory);
+        public ITraceActivityPool Pool { get; } = new UnboundedQueue(256, factory);
+    }
 }

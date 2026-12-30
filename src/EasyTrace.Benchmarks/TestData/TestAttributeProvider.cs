@@ -31,7 +31,7 @@ public class TestAttributeProvider
             .ToArray();
     }
 
-    public void SetAttributes(string attributeType, in TraceActivityScope activity)
+    public void SetAttributes(string attributeType, in TraceActivityScopeRef activity)
     {
         switch (attributeType)
         {

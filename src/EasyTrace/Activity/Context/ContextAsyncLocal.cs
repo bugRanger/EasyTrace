@@ -5,13 +5,14 @@ namespace EasyTrace.Activity.Context;
 
 public class ContextAsyncLocal(IFactory<TraceActivity> factory) : ITraceActivityContext
 {
-    private readonly AsyncLocal<TraceActivity?> _currentLocal = new();
+    private readonly AsyncLocal<TraceActivity?> _current = new();
+
 
     public TraceActivity? Current
     {
-        get => _currentLocal.Value;
-        set => _currentLocal.Value = value;
+        get => _current.Value;
+        set => _current.Value = value;
     }
 
-    public ITraceActivityPool Pool => new DefaultObjectPool(factory);
+    public ITraceActivityPool Pool { get; } = new DefaultObjectPool(factory);
 }

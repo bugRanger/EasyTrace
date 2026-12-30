@@ -2,7 +2,7 @@
 
 namespace EasyTrace.Activity;
 
-public class TraceActivityFactory(TraceActivityLimits limits) : IFactory<TraceActivity>
+public sealed class TraceActivityFactory(TraceActivityLimits limits) : IFactory<TraceActivity>
 {
     public TraceActivity Create()
     {

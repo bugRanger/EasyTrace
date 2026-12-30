@@ -4,8 +4,8 @@ using EasyTrace.Attribute;
 
 namespace EasyTrace.Activity;
 
-public struct TraceActivityScopeAsync(
-    ContextAsync context,
+public ref struct TraceActivityScopeRef(
+    ContextLocal context,
     int version,
     TraceActivity? activity,
     TraceActivitySource source) : IDisposable

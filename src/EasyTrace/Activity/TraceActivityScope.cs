@@ -4,7 +4,11 @@ using EasyTrace.Attribute;
 
 namespace EasyTrace.Activity;
 
-public ref struct TraceActivityScope(ContextLocal context, int version, TraceActivity? activity) : IDisposable
+public struct TraceActivityScope(
+    ContextAsync context,
+    int version,
+    TraceActivity? activity,
+    TraceActivitySource source) : IDisposable
 {
     private TraceActivity? _activity = activity;
 
@@ -17,6 +21,11 @@ public ref struct TraceActivityScope(ContextLocal context, int version, TraceAct
     public void Dispose()
     {
         var activity = Interlocked.Exchange(ref _activity, null);
-        activity?.Source.Stop(version, activity, context);
+        if (activity is null)
+        {
+            return;
+        }
+
+        source.Stop(version, activity, context);
     }
 }
