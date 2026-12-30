@@ -11,7 +11,6 @@ using EasyTrace.Time;
 
 namespace EasyTrace;
 
-// Маркеры состояний
 public readonly struct Unset;
 
 public readonly struct Set;
@@ -20,12 +19,10 @@ public readonly struct Unbuilt;
 
 public readonly struct Built;
 
-// Типы-маркеры режимов контекста
 public readonly struct LocalMode;
 
 public readonly struct AsyncMode;
 
-// Удобная точка входа для передачи режима в SetContextMode(...)
 public static class ContextMode
 {
     public static LocalMode Local => default;
@@ -112,8 +109,6 @@ public readonly struct TraceActivitySourceBuilder<
 
 public static class TraceActivitySourceBuilderExtensions
 {
-    // --- КОНФИГУРАЦИЯ (только в состоянии TBuildState == Unbuilt) ---
-
     public static TraceActivitySourceBuilder<Set, TClock, TIdGen, TBatchOpts, TResources, TContext, Unbuilt>
         SetLimits<TClock, TIdGen, TBatchOpts, TResources, TContext>(
             this TraceActivitySourceBuilder<Unset, TClock, TIdGen, TBatchOpts, TResources, TContext, Unbuilt> builder,
@@ -204,8 +199,6 @@ public static class TraceActivitySourceBuilderExtensions
         return builder;
     }
 
-    // --- ВЫБОР РЕЖИМА КОНТЕКСТА (однократно и только до Build) ---
-
     public static TraceActivitySourceBuilder<TLimits, TClock, TIdGen, TBatchOpts, TResources, LocalMode, Unbuilt>
         SetContextMode<TLimits, TClock, TIdGen, TBatchOpts, TResources>(
             this TraceActivitySourceBuilder<TLimits, TClock, TIdGen, TBatchOpts, TResources, Unset, Unbuilt> builder,
@@ -216,14 +209,12 @@ public static class TraceActivitySourceBuilderExtensions
         SetContextMode<TLimits, TClock, TIdGen, TBatchOpts, TResources>(
             this TraceActivitySourceBuilder<TLimits, TClock, TIdGen, TBatchOpts, TResources, Unset, Unbuilt> builder,
             AsyncMode _,
-            bool useState = true)
+            bool useState = false)
     {
         builder.State.UseAsyncState = useState;
         return builder.With<TLimits, TClock, TIdGen, TBatchOpts, TResources, AsyncMode, Unbuilt>();
     }
 
-    // --- ЕДИНЫЙ BUILD (возвращает тип в зависимости от TContext) ---
-    // 1. Для LocalMode -> возвращает TraceActivitySourceLocal
     public static TraceActivitySourceLocal Build<
         TLimits, TClock, TIdGen, TBatchOpts, TResources, TBuildState>(
         this TraceActivitySourceBuilder<TLimits, TClock, TIdGen, TBatchOpts, TResources, LocalMode, TBuildState>
@@ -249,7 +240,6 @@ public static class TraceActivitySourceBuilderExtensions
         return builder.With<TLimits, TClock, TIdGen, TBatchOpts, TResources, LocalMode, Built>();
     }
 
-    // 2. Для AsyncMode -> возвращает TraceActivitySourceAsync
     public static TraceActivitySourceAsync Build<
         TLimits, TClock, TIdGen, TBatchOpts, TResources, TBuildState>(
         this TraceActivitySourceBuilder<TLimits, TClock, TIdGen, TBatchOpts, TResources, AsyncMode, TBuildState>
@@ -276,7 +266,6 @@ public static class TraceActivitySourceBuilderExtensions
         return builder.With<TLimits, TClock, TIdGen, TBatchOpts, TResources, AsyncMode, Built>();
     }
 
-    // 3. Для Unset -> возвращает базовый TraceActivitySource
     public static TraceActivitySource Build<
         TLimits, TClock, TIdGen, TBatchOpts, TResources, TBuildState>(
         this TraceActivitySourceBuilder<TLimits, TClock, TIdGen, TBatchOpts, TResources, Unset, TBuildState> builder,

@@ -570,26 +570,6 @@ public class ActivityExportTests
         await Verify(inMemoryExporter.Batches, Settings);
     }
 
-    // TODO: Add tests with validate build cases.
-    // public void Builder()
-    // {
-    //     var configured = TraceActivitySourceBuilder.Create()
-    //         .SetContextMode(ContextMode.Async)
-    //         .SetResources([new("service.name", "orders")]);
-    //
-    //     // 1. Выбираем ветку Async (и фиксируем Built + AsyncMode)
-    //     var asyncBuilder = configured.Build("Orders.Api", out var apiSource);
-    //
-    //     // 2. Повторная сборка в той же ветке разрешена (параметр useState больше не запрашивается, т.к. контекст уже создан)
-    //     var workerSource = asyncBuilder.Build("Orders.Worker");
-    //     var rawSource = asyncBuilder.Build("Orders.Raw");
-    //
-    //     // Ошибки компиляции:
-    //     // asyncBuilder.SetLimits(...);         // Нельзя: состояние Built
-    //     // asyncBuilder.AddResources(...);      // Нельзя: состояние Built
-    //     // asyncBuilder.BuildLocal("Test");     // Нельзя: билдер зафиксирован в AsyncMode
-    // }
-
     private const string AttributeSymbols =
         " !\"#$%&'()*+,-./0123456789:;<=>?@" +
         "ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~" +
