@@ -24,7 +24,7 @@ public class ProtobufSerializeTests
             ActivityTraceId.CreateFromString("0af7651916cd43dd8448eb211c80319c"),
             ActivitySpanId.CreateFromString("b7ad6b7169203331"));
 
-        var source = new TraceActivitySourceBuilder()
+        var source = TraceActivitySourceBuilder.Create()
             .SetResources(new Dictionary<string, string>
             {
                 ["telemetry.sdk.name"] = "easytrace",
@@ -61,7 +61,7 @@ public class ProtobufSerializeTests
             ActivityTraceId.CreateFromString("0af7651916cd43dd8448eb211c80319c"),
             ActivitySpanId.CreateFromString("b7ad6b7169203331"));
 
-        var source = new TraceActivitySourceBuilder()
+        var source = TraceActivitySourceBuilder.Create()
             .SetResources([])
             .Build("TestSource");
 
@@ -99,7 +99,7 @@ public class ProtobufSerializeTests
             ActivityTraceId.CreateFromString("0af7651916cd43dd8448eb211c80319c"),
             ActivitySpanId.CreateFromString("b7ad6b7169203331"));
 
-        var source = new TraceActivitySourceBuilder()
+        var source = TraceActivitySourceBuilder.Create()
             .SetResources(new Dictionary<string, string>
             {
                 ["telemetry.sdk.name"] = "easytrace",

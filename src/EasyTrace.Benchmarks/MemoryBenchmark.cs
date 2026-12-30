@@ -96,7 +96,8 @@ public class MemoryBenchmark
     {
         _traceActivityInterceptor = new FakeInterceptor();
 
-        var builder = new TraceActivitySourceBuilder()
+        var builder = TraceActivitySourceBuilder.Create()
+            .SetContextMode(ContextMode.Local)
             .SetLimits(new TraceActivityLimits
             {
                 AttributeCount = AttributeCount,
@@ -112,6 +113,6 @@ public class MemoryBenchmark
             builder.AddInterceptor(_traceActivityInterceptor);
         }
 
-        _traceActivitySource = builder.BuildLocal(nameof(OtlpExportBenchmark));
+        _traceActivitySource = builder.Build(nameof(OtlpExportBenchmark));
     }
 }

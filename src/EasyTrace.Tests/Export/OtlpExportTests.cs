@@ -26,7 +26,8 @@ public class OtlpExportTests
         try
         {
             // - Make activity source.
-            var source = new TraceActivitySourceBuilder()
+            var source = TraceActivitySourceBuilder.Create()
+                .SetContextMode(ContextMode.Local)
                 .SetClockProvider(new MoqClockProvider())
                 .SetIdentifierGenerator(MoqIdentGenerator.Sequence(9))
                 .SetResources(new Dictionary<string, string>
@@ -45,7 +46,7 @@ public class OtlpExportTests
                     EndPoint = endPoint,
                     BufferCapacity = 1024 * 4,
                 })
-                .BuildLocal(nameof(ActivityExportTests));
+                .Build(nameof(ActivityExportTests));
 
             // Act
             // - Make activity for batch export.
@@ -94,7 +95,8 @@ public class OtlpExportTests
         try
         {
             // - Make builder.
-            var builder = new TraceActivitySourceBuilder()
+            var builder = TraceActivitySourceBuilder.Create()
+                .SetContextMode(ContextMode.Local)
                 .SetClockProvider(new MoqClockProvider())
                 .SetIdentifierGenerator(MoqIdentGenerator.Sequence(6))
                 .SetResources(new Dictionary<string, string>
@@ -115,8 +117,8 @@ public class OtlpExportTests
                 });
 
             // - Make activity source.
-            var source1 = builder.BuildLocal("Source1");
-            var source2 = builder.BuildLocal("Source2");
+            var source1 = builder.Build("Source1");
+            var source2 = builder.Build("Source2");
 
             // Act
             // - Make activity for batch export.
@@ -158,7 +160,8 @@ public class OtlpExportTests
         try
         {
             // - Make activity source.
-            var source = new TraceActivitySourceBuilder()
+            var source = TraceActivitySourceBuilder.Create()
+                .SetContextMode(ContextMode.Local)
                 .SetClockProvider(new MoqClockProvider())
                 .SetIdentifierGenerator(MoqIdentGenerator.Sequence(500))
                 .SetBatchExportOptions(new BatchExportOptions
@@ -170,7 +173,7 @@ public class OtlpExportTests
                     EndPoint = endPoint,
                     BufferCapacity = 1024,
                 })
-                .BuildLocal(nameof(HttpExportWithHighStressLoad));
+                .Build(nameof(HttpExportWithHighStressLoad));
 
             // Act
             for (var i = 0; i < 500; i++)

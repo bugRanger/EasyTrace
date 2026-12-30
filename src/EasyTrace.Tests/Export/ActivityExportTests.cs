@@ -26,7 +26,8 @@ public class ActivityExportTests
     {
         // Arrange
         var inMemoryExporter = new InMemoryExport();
-        var source = new TraceActivitySourceBuilder()
+        var source = TraceActivitySourceBuilder.Create()
+            .SetContextMode(ContextMode.Local)
             .SetClockProvider(new MoqClockProvider())
             .SetIdentifierGenerator(MoqIdentGenerator.Set(
                 ActivityTraceId.CreateFromString("0af7651916cd43dd8448eb211c80319c"),
@@ -37,7 +38,7 @@ public class ActivityExportTests
                 ScheduledDelay = TimeSpan.FromMicroseconds(100),
             })
             .AddExporter(inMemoryExporter)
-            .BuildLocal(nameof(ActivityExportTests));
+            .Build(nameof(ActivityExportTests));
 
         // Act
         {
@@ -55,7 +56,8 @@ public class ActivityExportTests
     {
         // Arrange
         var inMemoryExporter = new InMemoryExport();
-        var source = new TraceActivitySourceBuilder()
+        var source = TraceActivitySourceBuilder.Create()
+            .SetContextMode(ContextMode.Local)
             .SetClockProvider(new MoqClockProvider())
             .SetIdentifierGenerator(MoqIdentGenerator.Set(
                 ActivityTraceId.CreateFromString("0af7651916cd43dd8448eb211c80319c"),
@@ -69,7 +71,7 @@ public class ActivityExportTests
                 ScheduledDelay = TimeSpan.FromMicroseconds(100),
             })
             .AddExporter(inMemoryExporter)
-            .BuildLocal(nameof(ActivityExportTests));
+            .Build(nameof(ActivityExportTests));
 
         // Act
         {
@@ -89,7 +91,8 @@ public class ActivityExportTests
     {
         // Arrange
         var inMemoryExporter = new InMemoryExport();
-        var source = new TraceActivitySourceBuilder()
+        var source = TraceActivitySourceBuilder.Create()
+            .SetContextMode(ContextMode.Local)
             .SetClockProvider(new MoqClockProvider())
             .SetIdentifierGenerator(MoqIdentGenerator.Sequence(2))
             .SetBatchExportOptions(new BatchExportOptions
@@ -98,7 +101,7 @@ public class ActivityExportTests
                 ScheduledDelay = TimeSpan.FromMicroseconds(100),
             })
             .AddExporter(inMemoryExporter)
-            .BuildLocal(nameof(ActivityExportTests));
+            .Build(nameof(ActivityExportTests));
 
         // Act
         {
@@ -117,7 +120,8 @@ public class ActivityExportTests
     {
         // Arrange
         var inMemoryExporter = new InMemoryExport();
-        var source = new TraceActivitySourceBuilder()
+        var source = TraceActivitySourceBuilder.Create()
+            .SetContextMode(ContextMode.Local)
             .SetClockProvider(new MoqClockProvider())
             .SetIdentifierGenerator(MoqIdentGenerator.Sequence(20))
             .SetBatchExportOptions(new BatchExportOptions
@@ -126,7 +130,7 @@ public class ActivityExportTests
                 ScheduledDelay = TimeSpan.FromMicroseconds(100),
             })
             .AddExporter(inMemoryExporter)
-            .BuildLocal(nameof(ActivityExportTests));
+            .Build(nameof(ActivityExportTests));
 
         // Act
         for (var i = 0; i < 10; i++)
@@ -146,7 +150,8 @@ public class ActivityExportTests
     {
         // Arrange
         var inMemoryExporter = new InMemoryExport();
-        var source = new TraceActivitySourceBuilder()
+        var source = TraceActivitySourceBuilder.Create()
+            .SetContextMode(ContextMode.Local)
             .SetClockProvider(new MoqClockProvider())
             .SetIdentifierGenerator(MoqIdentGenerator.Sequence(2))
             .SetBatchExportOptions(new BatchExportOptions
@@ -155,7 +160,7 @@ public class ActivityExportTests
                 ScheduledDelay = TimeSpan.Zero,
             })
             .AddExporter(inMemoryExporter)
-            .BuildLocal(nameof(ActivityExportTests));
+            .Build(nameof(ActivityExportTests));
 
         // Act
         {
@@ -176,7 +181,8 @@ public class ActivityExportTests
         var scheduledDelayMilliseconds = TimeSpan.FromMilliseconds(500);
 
         var inMemoryExporter = new InMemoryExport();
-        var source = new TraceActivitySourceBuilder()
+        var source = TraceActivitySourceBuilder.Create()
+            .SetContextMode(ContextMode.Local)
             .SetClockProvider(new MoqClockProvider())
             .SetIdentifierGenerator(MoqIdentGenerator.Sequence(2))
             .SetBatchExportOptions(new BatchExportOptions
@@ -185,7 +191,7 @@ public class ActivityExportTests
                 ScheduledDelay = scheduledDelayMilliseconds,
             })
             .AddExporter(inMemoryExporter)
-            .BuildLocal(nameof(ActivityExportTests));
+            .Build(nameof(ActivityExportTests));
 
         // Act
         {
@@ -204,7 +210,8 @@ public class ActivityExportTests
     {
         // Arrange
         var inMemoryExporter = new InMemoryExport();
-        var source = new TraceActivitySourceBuilder()
+        var source = TraceActivitySourceBuilder.Create()
+            .SetContextMode(ContextMode.Local)
             .SetLimits(new TraceActivityLimits
             {
                 AttributeCount = 3,
@@ -221,7 +228,7 @@ public class ActivityExportTests
                 ScheduledDelay = TimeSpan.FromMicroseconds(100),
             })
             .AddExporter(inMemoryExporter)
-            .BuildLocal(nameof(ActivityExportTests));
+            .Build(nameof(ActivityExportTests));
 
         // Act
         {
@@ -245,7 +252,8 @@ public class ActivityExportTests
     {
         // Arrange
         var inMemoryExporter = new InMemoryExport();
-        var source = new TraceActivitySourceBuilder()
+        var source = TraceActivitySourceBuilder.Create()
+            .SetContextMode(ContextMode.Local)
             .SetLimits(new TraceActivityLimits
             {
                 AttributeCount = 3,
@@ -265,7 +273,7 @@ public class ActivityExportTests
                 ScheduledDelay = TimeSpan.FromMicroseconds(100),
             })
             .AddExporter(inMemoryExporter)
-            .BuildLocal(nameof(ActivityExportTests));
+            .Build(nameof(ActivityExportTests));
 
         // Act
         {
@@ -309,7 +317,8 @@ public class ActivityExportTests
         const int countActivities = 1_001;
 
         var inMemoryExporter = new InMemoryExport();
-        var source = new TraceActivitySourceBuilder()
+        var source = TraceActivitySourceBuilder.Create()
+            .SetContextMode(ContextMode.Local)
             .SetIdentifierGenerator(MoqIdentGenerator.Sequence(countActivities))
             .SetClockProvider(new MoqClockProvider())
             .SetBatchExportOptions(new BatchExportOptions
@@ -319,7 +328,7 @@ public class ActivityExportTests
                 ShutdownDelay = TimeSpan.FromSeconds(5),
             })
             .AddExporter(inMemoryExporter)
-            .BuildLocal(nameof(ActivityExportTests));
+            .Build(nameof(ActivityExportTests));
 
         // Act
         // @formatter:off
@@ -339,7 +348,8 @@ public class ActivityExportTests
 
         var flushDelay = TimeSpan.FromSeconds(1);
         var inMemoryExporter = new InMemoryExport(flushDelay);
-        var source = new TraceActivitySourceBuilder()
+        var source = TraceActivitySourceBuilder.Create()
+            .SetContextMode(ContextMode.Local)
             .SetIdentifierGenerator(MoqIdentGenerator.Sequence(countActivities))
             .SetClockProvider(new MoqClockProvider())
             .SetBatchExportOptions(new BatchExportOptions
@@ -349,7 +359,7 @@ public class ActivityExportTests
                 ShutdownDelay = flushDelay.Divide(2),
             })
             .AddExporter(inMemoryExporter)
-            .BuildLocal(nameof(ActivityExportTests));
+            .Build(nameof(ActivityExportTests));
 
         // Act
         // @formatter:off
@@ -366,7 +376,8 @@ public class ActivityExportTests
     {
         // Arrange
         var inMemoryExporter = new InMemoryExport();
-        var source = new TraceActivitySourceBuilder()
+        var source = TraceActivitySourceBuilder.Create()
+            .SetContextMode(ContextMode.Local)
             .SetIdentifierGenerator(MoqIdentGenerator.Sequence(1))
             .SetClockProvider(new MoqClockProvider())
             .SetBatchExportOptions(new BatchExportOptions
@@ -374,7 +385,7 @@ public class ActivityExportTests
                 MaxExportSize = 1,
             })
             .AddExporter(inMemoryExporter)
-            .BuildLocal(nameof(ActivityExportTests));
+            .Build(nameof(ActivityExportTests));
 
         var scope = source.Start();
 
@@ -399,7 +410,8 @@ public class ActivityExportTests
         var clockSyncInterval = TimeSpan.FromSeconds(1);
         var moqClock = new MoqClockProvider(frozen: true);
         var inMemoryExporter = new InMemoryExport();
-        var source = new TraceActivitySourceBuilder()
+        var source = TraceActivitySourceBuilder.Create()
+            .SetContextMode(ContextMode.Local)
             .SetClockProvider(moqClock, clockSyncInterval)
             .SetIdentifierGenerator(MoqIdentGenerator.Sequence(1))
             .SetBatchExportOptions(new BatchExportOptions
@@ -407,7 +419,7 @@ public class ActivityExportTests
                 MaxExportSize = 1,
             })
             .AddExporter(inMemoryExporter)
-            .BuildLocal(nameof(ActivityExportTests));
+            .Build(nameof(ActivityExportTests));
 
         // Act
         {
@@ -432,7 +444,8 @@ public class ActivityExportTests
         var clockSyncInterval = TimeSpan.FromSeconds(1);
         var moqClock = new MoqClockProvider(frozen: true);
         var inMemoryExporter = new InMemoryExport();
-        var source = new TraceActivitySourceBuilder()
+        var source = TraceActivitySourceBuilder.Create()
+            .SetContextMode(ContextMode.Local)
             .SetClockProvider(moqClock, clockSyncInterval)
             .SetIdentifierGenerator(MoqIdentGenerator.Sequence(1))
             .SetBatchExportOptions(new BatchExportOptions
@@ -440,7 +453,7 @@ public class ActivityExportTests
                 MaxExportSize = 1,
             })
             .AddExporter(inMemoryExporter)
-            .BuildLocal(nameof(ActivityExportTests));
+            .Build(nameof(ActivityExportTests));
 
         // Act
         {
@@ -465,7 +478,8 @@ public class ActivityExportTests
         var clockSyncInterval = TimeSpan.FromSeconds(1);
         var moqClock = new MoqClockProvider(frozen: true);
         var inMemoryExporter = new InMemoryExport();
-        var source = new TraceActivitySourceBuilder()
+        var source = TraceActivitySourceBuilder.Create()
+            .SetContextMode(ContextMode.Local)
             .SetClockProvider(moqClock, clockSyncInterval)
             .SetIdentifierGenerator(MoqIdentGenerator.Sequence(2))
             .SetBatchExportOptions(new BatchExportOptions
@@ -473,7 +487,7 @@ public class ActivityExportTests
                 MaxExportSize = 2,
             })
             .AddExporter(inMemoryExporter)
-            .BuildLocal(nameof(ActivityExportTests));
+            .Build(nameof(ActivityExportTests));
 
         // Act
         {
@@ -497,7 +511,8 @@ public class ActivityExportTests
     {
         // Arrange
         var inMemoryExporter = new InMemoryExport();
-        var source = new TraceActivitySourceBuilder()
+        var source = TraceActivitySourceBuilder.Create()
+            .SetContextMode(ContextMode.Async)
             .SetIdentifierGenerator(MoqIdentGenerator.Sequence(2))
             .SetClockProvider(new MoqClockProvider())
             .SetBatchExportOptions(new BatchExportOptions
@@ -505,7 +520,7 @@ public class ActivityExportTests
                 MaxExportSize = 2,
             })
             .AddExporter(inMemoryExporter)
-            .BuildAsync(nameof(ActivityExportTests));
+            .Build(nameof(ActivityExportTests));
 
         // Act
         {
@@ -515,7 +530,6 @@ public class ActivityExportTests
             using var __ = source.Start("child");
             await Task.Yield();
             // @formatter:on
-
         }
 
         // Assert
@@ -529,7 +543,8 @@ public class ActivityExportTests
     {
         // Arrange
         var inMemoryExporter = new InMemoryExport();
-        var source = new TraceActivitySourceBuilder()
+        var source = TraceActivitySourceBuilder.Create()
+            .SetContextMode(ContextMode.Async)
             .SetIdentifierGenerator(MoqIdentGenerator.Sequence(2))
             .SetClockProvider(new MoqClockProvider())
             .SetBatchExportOptions(new BatchExportOptions
@@ -537,7 +552,7 @@ public class ActivityExportTests
                 MaxExportSize = 2,
             })
             .AddExporter(inMemoryExporter)
-            .BuildAsync(nameof(ActivityExportTests));
+            .Build(nameof(ActivityExportTests));
 
         // Act
         {
@@ -554,6 +569,26 @@ public class ActivityExportTests
         Task.Delay(500).Wait();
         await Verify(inMemoryExporter.Batches, Settings);
     }
+
+    // TODO: Add tests with validate build cases.
+    // public void Builder()
+    // {
+    //     var configured = TraceActivitySourceBuilder.Create()
+    //         .SetContextMode(ContextMode.Async)
+    //         .SetResources([new("service.name", "orders")]);
+    //
+    //     // 1. Выбираем ветку Async (и фиксируем Built + AsyncMode)
+    //     var asyncBuilder = configured.Build("Orders.Api", out var apiSource);
+    //
+    //     // 2. Повторная сборка в той же ветке разрешена (параметр useState больше не запрашивается, т.к. контекст уже создан)
+    //     var workerSource = asyncBuilder.Build("Orders.Worker");
+    //     var rawSource = asyncBuilder.Build("Orders.Raw");
+    //
+    //     // Ошибки компиляции:
+    //     // asyncBuilder.SetLimits(...);         // Нельзя: состояние Built
+    //     // asyncBuilder.AddResources(...);      // Нельзя: состояние Built
+    //     // asyncBuilder.BuildLocal("Test");     // Нельзя: билдер зафиксирован в AsyncMode
+    // }
 
     private const string AttributeSymbols =
         " !\"#$%&'()*+,-./0123456789:;<=>?@" +

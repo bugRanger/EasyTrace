@@ -146,7 +146,8 @@ public class OtlpExportBenchmark
     private static TraceActivitySourceLocal SetupTraceActivityLocal()
     {
         _traceActivityInterceptor ??= new FakeInterceptor();
-        return new TraceActivitySourceBuilder()
+        return TraceActivitySourceBuilder.Create()
+            .SetContextMode(ContextMode.Local)
             .AddOtlpExporter(new HttpExportParameters())
             .SetBatchExportOptions(new BatchExportOptions
             {
@@ -154,13 +155,14 @@ public class OtlpExportBenchmark
                 MaxExportSize = ExportBatchSize,
             })
             .AddInterceptor(_traceActivityInterceptor)
-            .BuildLocal(nameof(OtlpExportBenchmark));
+            .Build(nameof(OtlpExportBenchmark));
     }
 
     private static TraceActivitySourceAsync SetupTraceActivityAsync(bool useState)
     {
         _traceActivityInterceptor ??= new FakeInterceptor();
-        return new TraceActivitySourceBuilder()
+        return TraceActivitySourceBuilder.Create()
+            .SetContextMode(ContextMode.Async, useState)
             .AddOtlpExporter(new HttpExportParameters())
             .SetBatchExportOptions(new BatchExportOptions
             {
@@ -168,6 +170,6 @@ public class OtlpExportBenchmark
                 MaxExportSize = ExportBatchSize,
             })
             .AddInterceptor(_traceActivityInterceptor)
-            .BuildAsync(nameof(OtlpExportBenchmark), useState: useState);
+            .Build(nameof(OtlpExportBenchmark));
     }
 }
