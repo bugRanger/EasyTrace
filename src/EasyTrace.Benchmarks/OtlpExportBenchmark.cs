@@ -39,13 +39,12 @@ public class OtlpExportBenchmark
 
     private static SocketDiagnoser? _socketDiagnoser;
 
-    private const int ExportBatchSize = 5;
+    private const int ExportBatchSize = 3;
+    private const int ExportQueueSize = ExportBatchSize * 4;
 
     private readonly Consumer _consumer = new();
 
     [Params(true, false)] public bool Async { get; set; }
-
-    [Params(5, 25, 100)] public int ActivityCount { get; set; }
 
     [GlobalSetup]
     public void Setup()
@@ -67,14 +66,11 @@ public class OtlpExportBenchmark
     [Benchmark(Baseline = true, Description = "System.Diagnostics.Activity")]
     public async Task ActivitySource()
     {
-        for (var i = 0; i < ActivityCount; i++)
         {
             using var activity1 = _activitySource!.StartActivity();
-            // Имитация асинхронного переключения контекста
             if (Async) await Task.Yield();
             using var activity2 = _activitySource.StartActivity();
-            activity2!.Stop();
-            activity1!.Stop();
+            using var activity3 = _activitySource.StartActivity();
         }
 
         _consumer.Consume(_activityProcessor!.TotalEvents);
@@ -91,17 +87,12 @@ public class OtlpExportBenchmark
 
     private Task ProcessLocal(TraceActivitySourceLocal traceActivitySource)
     {
-        for (var i = 0; i < ActivityCount; i++)
-        {
-            using var activity1 = traceActivitySource!.Start();
-            // Имитация асинхронного переключения контекста
-            if (Async)
-            {
-                // TODO: Правильный путь сделать через билдер два типа источника (thread/async), в случае первого сделать ошибки сборки.
-                throw new NotSupportedException();
-            }
+        if (Async) throw new NotSupportedException();
 
+        {
+            using var activity1 = traceActivitySource.Start();
             using var activity2 = traceActivitySource.Start();
+            using var activity3 = traceActivitySource.Start();
         }
 
         _consumer.Consume(_traceActivityInterceptor!.TotalEvents);
@@ -110,12 +101,11 @@ public class OtlpExportBenchmark
 
     private async Task ProcessAsync(TraceActivitySourceAsync traceActivitySource)
     {
-        for (var i = 0; i < ActivityCount; i++)
         {
-            using var activity1 = traceActivitySource!.Start();
-            // Имитация асинхронного переключения контекста
+            using var activity1 = traceActivitySource.Start();
             if (Async) await Task.Yield();
             using var activity2 = traceActivitySource.Start();
+            using var activity3 = traceActivitySource.Start();
         }
 
         _consumer.Consume(_traceActivityInterceptor!.TotalEvents);
@@ -137,7 +127,7 @@ public class OtlpExportBenchmark
             .AddOtlpExporter(options =>
             {
                 options.Protocol = OtlpExportProtocol.HttpProtobuf;
-                options.BatchExportProcessorOptions.MaxQueueSize = ExportBatchSize * 2;
+                options.BatchExportProcessorOptions.MaxQueueSize = ExportQueueSize;
                 options.BatchExportProcessorOptions.MaxExportBatchSize = ExportBatchSize;
             })
             .Build();
@@ -151,7 +141,7 @@ public class OtlpExportBenchmark
             .AddOtlpExporter(new HttpExportParameters())
             .SetBatchExportOptions(new BatchExportOptions
             {
-                MaxQueueSize = ExportBatchSize * 2,
+                MaxQueueSize = ExportQueueSize,
                 MaxExportSize = ExportBatchSize,
             })
             .AddInterceptor(_traceActivityInterceptor)
@@ -166,7 +156,7 @@ public class OtlpExportBenchmark
             .AddOtlpExporter(new HttpExportParameters())
             .SetBatchExportOptions(new BatchExportOptions
             {
-                MaxQueueSize = ExportBatchSize * 2,
+                MaxQueueSize = ExportQueueSize,
                 MaxExportSize = ExportBatchSize,
             })
             .AddInterceptor(_traceActivityInterceptor)
