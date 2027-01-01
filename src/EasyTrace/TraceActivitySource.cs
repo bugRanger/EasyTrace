@@ -34,7 +34,7 @@ public class TraceActivitySource : IDisposable
         }
 
         var activity = context.Pool.Rent();
-        var version = Interlocked.Increment(ref activity._version);
+        var version = Interlocked.Increment(ref activity.Version);
         activity.Source = this;
 
         if (context.Current == null)
@@ -70,8 +70,8 @@ public class TraceActivitySource : IDisposable
     internal void Stop<T>(int version, TraceActivity activity, T context)
         where T : ITraceActivityContext
     {
-        var versionNext = activity._version + 1;
-        if (Interlocked.CompareExchange(ref activity._version, versionNext, version) != version)
+        var versionNext = activity.Version + 1;
+        if (Interlocked.CompareExchange(ref activity.Version, versionNext, version) != version)
         {
             return;
         }

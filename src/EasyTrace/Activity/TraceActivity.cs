@@ -6,19 +6,15 @@ using EasyTrace.Time;
 
 namespace EasyTrace.Activity;
 
-public class TraceActivity : ITraceActivity, ICopiable<TraceActivity>
+public class TraceActivity(TraceActivityLimits limits) : ITraceActivity, ICopiable<TraceActivity>
 {
-    public TraceActivity(TraceActivityLimits limits)
-    {
-        Attributes = new TraceAttributeList(limits.AttributeCount, limits.AttributeNameLen, limits.AttributeValueLen);
-    }
+    internal int Version;
 
-    internal int _version;
     public TraceActivity? Parent { get; internal set; }
     public TraceIdentifier TraceId { get; } = TraceIdentifier.CreateTraceId();
     public TraceIdentifier SpanId { get; } = TraceIdentifier.CreateSpanId();
     public TraceIdentifier ParentId { get; } = TraceIdentifier.CreateSpanId();
-    public TraceActivitySource Source { get; internal set; }
+    public TraceActivitySource Source { get; internal set; } = null!;
     public string OperationName { get; set; } = string.Empty;
     public ActivityKind Kind { get; set; }
     public DateTimeAnchor AnchorTime { get; set; }
@@ -28,7 +24,7 @@ public class TraceActivity : ITraceActivity, ICopiable<TraceActivity>
     public TimeSpan Duration => EndTime - StartTime;
     public bool Recorded { get; set; }
     public bool RemoteParent { get; set; }
-    public TraceAttributeList Attributes { get; }
+    public TraceAttributeList Attributes { get; } = new(limits.AttributeCount, limits.AttributeNameLen, limits.AttributeValueLen);
 
     public void Clear()
     {
