@@ -8,17 +8,14 @@ AMD Ryzen 3 2200G with Radeon Vega Graphics 3.50GHz, 1 CPU, 4 logical and 4 phys
 
 
 ```
-| Method                         | Async | Mean       | Error     | StdDev    | Median     | Ratio        | RatioSD | Gen0   | Socket.Send | Allocated | Alloc Ratio |
-|------------------------------- |------ |-----------:|----------:|----------:|-----------:|-------------:|--------:|-------:|------------:|----------:|------------:|
-| **System.Diagnostics.Activity**    | **False** | **1,261.5 ns** |  **25.03 ns** |  **43.84 ns** | **1,270.5 ns** |     **baseline** |        **** | **0.5875** |       **53003** |    **1233 B** |            **** |
-| EasyTrace.Activity.ThreadLocal | False |   632.1 ns |   8.93 ns |   8.36 ns |   632.2 ns | 2.00x faster |   0.07x |      - |       67006 |         - |          NA |
-| EasyTrace.Activity.AsyncLocal  | False |   896.3 ns |  17.46 ns |  45.39 ns |   885.6 ns | 1.41x faster |   0.08x | 0.1717 |      116418 |     360 B |  3.42x less |
-| EasyTrace.Activity.AsyncState  | False | 2,398.2 ns |  83.19 ns | 245.28 ns | 2,415.4 ns | 1.90x slower |   0.20x | 0.0458 |      110579 |      96 B | 12.84x less |
-|                                |       |            |           |           |            |              |         |        |             |           |             |
-| **System.Diagnostics.Activity**    | **True**  | **5,160.0 ns** | **189.35 ns** | **546.31 ns** | **5,033.5 ns** |     **baseline** |        **** | **0.6409** |        **2021** |    **1328 B** |            **** |
-| EasyTrace.Activity.ThreadLocal | True  |         NA |        NA |        NA |         NA |            ? |       ? |     NA |           0 |        NA |           ? |
-| EasyTrace.Activity.AsyncLocal  | True  | 3,410.9 ns | 231.18 ns | 659.56 ns | 3,147.7 ns | 1.56x faster |   0.30x | 0.2747 |       32881 |     608 B |  2.18x less |
-| EasyTrace.Activity.AsyncState  | True  | 4,130.3 ns | 193.10 ns | 554.03 ns | 3,979.1 ns | 1.27x faster |   0.21x | 0.1526 |       44324 |     344 B |  3.86x less |
-
-Benchmarks with issues:
-  OtlpExportBenchmark.EasyTrace.Activity.ThreadLocal: DefaultJob [Async=True]
+| Method                         | Async | Mean       | Error     | StdDev      | Median     | Ratio        | RatioSD | Gen0   | Socket.Send | Allocated | Alloc Ratio   |
+|------------------------------- |------ |-----------:|----------:|------------:|-----------:|-------------:|--------:|-------:|------------:|----------:|--------------:|
+| **System.Diagnostics.Activity**    | **False** | **1,560.1 ns** |  **31.20 ns** |    **61.58 ns** | **1,547.6 ns** |     **baseline** |        **** | **0.5798** |       **18289** |    **1230 B** |              **** |
+| EasyTrace.Activity.ThreadLocal | False |   858.0 ns |  17.11 ns |    28.11 ns |   859.7 ns | 1.82x faster |   0.09x |      - |      130670 |       2 B | 615.000x less |
+| EasyTrace.Activity.AsyncLocal  | False | 1,118.3 ns |  28.25 ns |    83.30 ns | 1,076.4 ns | 1.40x faster |   0.11x | 0.1678 |       93702 |     360 B |   3.417x less |
+| EasyTrace.Activity.AsyncState  | False | 1,724.1 ns |  34.25 ns |    84.01 ns | 1,723.5 ns | 1.11x slower |   0.07x | 0.0458 |       52624 |      96 B |  12.812x less |
+|                                |       |            |           |             |            |              |         |        |             |           |               |
+| **System.Diagnostics.Activity**    | **True**  | **7,850.0 ns** | **178.98 ns** |   **519.25 ns** | **7,852.5 ns** |     **baseline** |        **** | **0.6409** |         **193** |    **1360 B** |              **** |
+| EasyTrace.Activity.ThreadLocal | True  |   979.5 ns |  19.66 ns |    28.19 ns |   984.4 ns | 8.02x faster |   0.58x |      - |       41386 |         - |            NA |
+| EasyTrace.Activity.AsyncLocal  | True  | 4,938.0 ns | 111.35 ns |   319.49 ns | 4,873.2 ns | 1.60x faster |   0.14x | 0.2136 |       33318 |     496 B |    2.74x less |
+| EasyTrace.Activity.AsyncState  | True  | 7,998.9 ns | 521.53 ns | 1,529.55 ns | 8,062.4 ns | 1.02x slower |   0.21x | 0.1068 |       32745 |     232 B |    5.86x less |
