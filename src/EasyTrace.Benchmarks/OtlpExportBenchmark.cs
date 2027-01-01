@@ -42,8 +42,6 @@ public class OtlpExportBenchmark
     private const int ExportBatchSize = 3;
     private const int ExportQueueSize = ExportBatchSize * 4;
 
-    private readonly Consumer _consumer = new();
-
     [Params(true, false)] public bool Async { get; set; }
 
     [GlobalSetup]
@@ -64,51 +62,55 @@ public class OtlpExportBenchmark
     }
 
     [Benchmark(Baseline = true, Description = "System.Diagnostics.Activity")]
-    public async Task ActivitySource()
+    public uint ActivitySource()
     {
-        {
-            using var activity1 = _activitySource!.StartActivity();
-            if (Async) await Task.Yield();
-            using var activity2 = _activitySource.StartActivity();
-            using var activity3 = _activitySource.StartActivity();
-        }
-
-        _consumer.Consume(_activityProcessor!.TotalEvents);
+        Process().GetAwaiter().GetResult();
+        return _activityProcessor!.TotalEvents;
     }
 
     [Benchmark(Description = "EasyTrace.Activity.ThreadLocal")]
-    public async Task TraceActivity_ThreadLocal() => await ProcessLocal(_traceActivitySourceThreadLocal!);
+    public uint TraceActivity_ThreadLocal()
+    {
+        ProcessLocal(_traceActivitySourceThreadLocal!);
+        return _traceActivityInterceptor!.TotalEvents;
+    }
 
     [Benchmark(Description = "EasyTrace.Activity.AsyncLocal")]
-    public async Task TraceActivity_AsyncLocal() => await ProcessAsync(_traceActivitySourceAsyncLocal!);
+    public uint TraceActivity_AsyncLocal()
+    {
+        ProcessAsync(_traceActivitySourceAsyncLocal!).GetAwaiter().GetResult();
+        return _activityProcessor!.TotalEvents;
+    }
 
     [Benchmark(Description = "EasyTrace.Activity.AsyncState")]
-    public async Task TraceActivity_AsyncState() => await ProcessAsync(_traceActivitySourceAsyncState!);
-
-    private Task ProcessLocal(TraceActivitySourceLocal traceActivitySource)
+    public uint TraceActivity_AsyncState()
     {
-        if (Async) throw new NotSupportedException();
+        ProcessAsync(_traceActivitySourceAsyncState!).GetAwaiter().GetResult();
+        return _activityProcessor!.TotalEvents;
+    }
 
-        {
-            using var activity1 = traceActivitySource.Start();
-            using var activity2 = traceActivitySource.Start();
-            using var activity3 = traceActivitySource.Start();
-        }
-
-        _consumer.Consume(_traceActivityInterceptor!.TotalEvents);
-        return Task.CompletedTask;
+    private async Task Process()
+    {
+        using var activity1 = _activitySource!.StartActivity();
+        if (Async) await Task.Yield();
+        using var activity2 = _activitySource.StartActivity();
+        using var activity3 = _activitySource.StartActivity();
     }
 
     private async Task ProcessAsync(TraceActivitySourceAsync traceActivitySource)
     {
-        {
-            using var activity1 = traceActivitySource.Start();
-            if (Async) await Task.Yield();
-            using var activity2 = traceActivitySource.Start();
-            using var activity3 = traceActivitySource.Start();
-        }
+        using var activity1 = traceActivitySource.Start();
+        if (Async) await Task.Yield();
+        using var activity2 = traceActivitySource.Start();
+        using var activity3 = traceActivitySource.Start();
+    }
 
-        _consumer.Consume(_traceActivityInterceptor!.TotalEvents);
+    private void ProcessLocal(TraceActivitySourceLocal traceActivitySource)
+    {
+        if (Async) throw new NotSupportedException();
+        using var activity1 = traceActivitySource.Start();
+        using var activity2 = traceActivitySource.Start();
+        using var activity3 = traceActivitySource.Start();
     }
 
     private static void SetupSocketDiagnoser()
