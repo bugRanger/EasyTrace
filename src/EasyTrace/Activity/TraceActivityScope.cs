@@ -1,9 +1,14 @@
 ﻿using System.Runtime.CompilerServices;
+using EasyTrace.Activity.Context;
 using EasyTrace.Attribute;
 
 namespace EasyTrace.Activity;
 
-public ref struct TraceActivityScope(TraceActivity? activity) : IDisposable
+public struct TraceActivityScope(
+    ContextAsync context,
+    int version,
+    TraceActivity? activity,
+    TraceActivitySource source) : IDisposable
 {
     private TraceActivity? _activity = activity;
 
@@ -15,8 +20,12 @@ public ref struct TraceActivityScope(TraceActivity? activity) : IDisposable
 
     public void Dispose()
     {
-        var local = _activity;
-        _activity = null;
-        local?.Source.Stop(local);
+        var activity = Interlocked.Exchange(ref _activity, null);
+        if (activity is null)
+        {
+            return;
+        }
+
+        source.Stop(version, activity, context);
     }
 }

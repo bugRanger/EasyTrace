@@ -8,6 +8,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" />
         <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0"/>
         <PackageReference Include="NUnit" Version="4.5.1"/>
         <PackageReference Include="NUnit.Analyzers" Version="4.4.0"/>
@@ -21,6 +22,11 @@
 
     <ItemGroup>
       <ProjectReference Include="..\EasyTrace\EasyTrace.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <Compile Remove="Builder\snippets\**\*.cs" />
+        <None Include="Builder\snippets\**\*.cs" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 
     <ItemGroup>

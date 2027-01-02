@@ -26,7 +26,8 @@ public class OtlpExportTests
         try
         {
             // - Make activity source.
-            var source = new TraceActivitySourceBuilder()
+            var source = TraceActivitySourceBuilder.Create()
+                .SetContextMode(ContextMode.Local)
                 .SetClockProvider(new MoqClockProvider())
                 .SetIdentifierGenerator(MoqIdentGenerator.Sequence(9))
                 .SetResources(new Dictionary<string, string>
@@ -94,7 +95,8 @@ public class OtlpExportTests
         try
         {
             // - Make builder.
-            var builder = new TraceActivitySourceBuilder()
+            var builder = TraceActivitySourceBuilder.Create()
+                .SetContextMode(ContextMode.Local)
                 .SetClockProvider(new MoqClockProvider())
                 .SetIdentifierGenerator(MoqIdentGenerator.Sequence(6))
                 .SetResources(new Dictionary<string, string>
@@ -158,7 +160,8 @@ public class OtlpExportTests
         try
         {
             // - Make activity source.
-            var source = new TraceActivitySourceBuilder()
+            var source = TraceActivitySourceBuilder.Create()
+                .SetContextMode(ContextMode.Local)
                 .SetClockProvider(new MoqClockProvider())
                 .SetIdentifierGenerator(MoqIdentGenerator.Sequence(500))
                 .SetBatchExportOptions(new BatchExportOptions

@@ -176,12 +176,23 @@ public sealed class BatchExportWorker<T> : IDisposable
                 _exporter.Export(in activityRef);
                 batchSize++;
             }
+            catch
+            {
+                // TODO: Write error in log.
+            }
             finally
             {
                 bufferSlot.Clear();
             }
         }
 
-        _exporter.Flush();
+        try
+        {
+            _exporter.Flush();
+        }
+        catch
+        {
+            // TODO: Write error in log.
+        }
     }
 }
